@@ -1,14 +1,14 @@
 {
   "schema": "parley-addon/1",
   "files": {
-    "SKILL.md": "sha256:9328dd9fe24c8e0f506dafd487d7b6801b4e1ef5a2912f6540cb16e3ce4ef0f4",
+    "SKILL.md": "sha256:70488aa1667be9aa1cbb69cfc0b153d9d98f8f48ca935dab578ca5b57100ab04",
     "bin/claim.js": "sha256:00e28ebeddc66126ed631b0a1355c32bb20b582f82482df06e3634d8d0b3fc2d",
     "bin/claim.test.js": "sha256:1c2aa42f14c5f1d260e3a931fd24f6fafe7294aba991bb14d2afef2c10e61b7c",
     "bin/validate.js": "sha256:95f17b1502832dd66b4b21aa7cc639c7f8cd774187ef7c5c43d101e22fd2ebf8",
     "bin/validate.test.js": "sha256:2625daa8d44283baf28933263175d1d29c7b8ae3c6a6b32c0b1bc8672ac55061",
     "templates/epic.md": "sha256:e8e1bc74cd9cf8d02cb1caa7494487673a5b40389a4ef16975fc1f0611627190",
-    "templates/story.md": "sha256:0238e97a9e1ca924697feed1b47dd2e82d2070da0ad9bbabea0b3632dbb4a156",
-    "templates/subtask.md": "sha256:8fb6a070b85b3cbfd6a08f4ac32f053beb006b42781f983a47064668906b9ac8"
+    "templates/story.md": "sha256:276a1078af1cf72274e67e5246d12596d560cdd153549269efdfedd4122b67b2",
+    "templates/subtask.md": "sha256:eeec463948b22a3634319b2a5323f242634550eab908ee3473b19e8eb61c5b6a"
   },
-  "aggregate": "sha256:dc7979940a2032a40a8ade47a3646e80359c041ddce5e8d495dd423cbb681ca1"
+  "aggregate": "sha256:a3e2c42d58fe73304747e1ae31eff30f54d0f150099100bfa672b1d206463a59"
 }

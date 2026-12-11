@@ -1,10 +1,10 @@
 {
   "schema": "parley-addon/1",
   "files": {
-    "SKILL.md": "sha256:d8b895caf10a9d774399fa0ceb58266b68f08b9f241aae06c7f4847e631fe720",
+    "SKILL.md": "sha256:94402f67f97fa85dfcc9f84d8571a970b9c53e3bd0a50e2a0599e0578e3e47a0",
     "references/PDS.md": "sha256:20745260c7c1afb05e6b20c90ee41f598ae029fd032db861d21acfc3fda4383c",
     "references/RULES.md": "sha256:b49ff596451f68746460316abe00da390d4ef7ab680c941f82eaf286b2718574",
     "references/WEB-ANNEX.md": "sha256:e09db667517dddfbe747509507c22f4b4117cba2358cf185c523829966cb01ce"
   },
-  "aggregate": "sha256:1183277b59c8b6199c9227c33ef811cd69bfe2c7ba3dc3aba0e4d8b1ae82c2bc"
+  "aggregate": "sha256:1cf3b42132026874858e598505e9fa737916face3268d155e2873b3dfdf27de1"
 }

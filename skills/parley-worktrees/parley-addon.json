@@ -1,7 +1,7 @@
 {
   "schema": "parley-addon/1",
   "files": {
-    "SKILL.md": "sha256:dba443b54e9c1c6a7eeccee54c6800df30228c6ce324dfc9b8bcb73937774959"
+    "SKILL.md": "sha256:f77ecb546e272e17a394112232ef09e59dcba7b214040c710c8e2360c25517e1"
   },
-  "aggregate": "sha256:0123d5c857bc369dfcf07c345f7e478315a14b822f35048b11f06b4fe1277db1"
+  "aggregate": "sha256:42b442d4c8e6548c2cc5ac8907d161c679068dddec0e40f4af284eda0f3de146"
 }

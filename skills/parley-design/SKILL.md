@@ -5,7 +5,7 @@ description: "Produce a design system with several independent participants and 
 
 # parley-design
 
-Use this optional add-on to propose directions, critique them, and choose one whole direction. Record the contract, apply it, and audit the result. The PDS/1.0 doctrine in `references/PDS.md` needs only Markdown. It needs no runtime, network, or framework.
+Use this optional add-on to propose directions, critique them, and choose one whole direction. Bind it as the contract. Apply it. Audit the result against it. The PDS/1.0 doctrine in `references/PDS.md` needs only Markdown. It needs no runtime, network, or framework.
 
 Load this skill alongside `parley-deck`. Never use it in place of `parley-deck`. Live `parley-deck/COOPERATION.md` owns phases, file ownership, quorum, and terminal states. Design artifacts and gates use existing transitions and one phase cursor.
 
@@ -26,7 +26,7 @@ Use the product brief's language and voice for interface copy. Apply STE to the 
 Use the full process in any of these cases:
 
 - The project needs a new visual direction or lacks a ratified system.
-- The change affects a ratified rule, foundation, or token family.
+- The work changes a ratified rule, foundation, or token family.
 - An existing interface needs an audit against a contract.
 
 On the fast path, one agent applies the invariants and runs the checker. Use it only for one surface in a ratified system. The change must introduce no token family, foundation, or visual direction. Greenfield work requires the full process.
@@ -52,7 +52,7 @@ Section 1 of `COOPERATION.md` requires multiple agents for Parley. The fast path
 
 **The precedence chain.** Apply this order: `quality` rules > ratified design system > brief > parity with existing code > model habit. "preserve structural parity", "mirror this reference", and "match the prior build" apply only below the first two levels. This limit applies to every match request.
 
-Record each durable deck decision as a **Named Rule**. Use `**The <Name> Rule.**` and one forceful sentence. Cite or contest the rule and report violations by name.
+Record each durable deck decision as a **Named Rule**. Use `**The <Name> Rule.**` and one forceful sentence. A name lets readers cite or contest a rule or identify a violation.
 
 ## Verification integrity (§15)
 
@@ -81,7 +81,7 @@ Read only the set for your phase. Each participant reads identical bytes. Add WE
 | SYSTEM (after Phase 8) | PDS §2 §5 §10 §11 |
 | Fast path (outside Parley, §4 rule 8) | SKILL.md + RULES.md `class: quality` + `class: system` + WEB |
 
-Use `references/RULES.md` as the sole registry. Each `pds-rule` YAML fence has a rationale, counterexample, and remedy in that file. No tool, including the checker, carries a generated copy.
+Use `references/RULES.md` as the sole registry. Each rule has one `pds-rule` YAML fence, with its rationale, counterexample, and remedy there. No generated copy exists, even in the checker.
 
 ## Enforcement is optional, and the doctrine is complete without it
 

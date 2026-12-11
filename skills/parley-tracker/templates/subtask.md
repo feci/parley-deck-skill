@@ -34,7 +34,7 @@ n/a (this subtask enables parent story S-001 and has no standalone business valu
 ## [T] Technical
 Implement the claim command for the parent story. Reuse the validate module's single-file check. On success, write `status: in-progress` and the assignee. On failure, exit non-zero without a write.
 
-State each applicable NFR explicitly. The command must run offline in one invocation. Tracker projection, locking servers, and claim expiry are outside scope.
+State each applicable NFR explicitly. The command uses one invocation and no network access. Tracker projection, locking servers, and claim expiry are outside scope.
 
 ## [A] Agent directives
 The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-scan before a claim. Return `BLOCKED: <slot>` for a missing required slot. The list of likely allowed files is not exhaustive.
@@ -46,7 +46,7 @@ Do not modify `skills/parley-tracker/templates/`. Keep at least one explicit pro
 
 - Raise an Open question before changing a public API or interface.
 - Raise an Open question before changing a stored schema.
-- Record an expansion of the `files` scope in `IMPLEMENTATION.md` before work outside this subtask.
+- If you expand the `files` scope beyond this subtask, record the change in `IMPLEMENTATION.md`.
 - Do not weaken validation or security behaviour. If a required behaviour is undefined, stop. Ask for the missing requirement. Never invent the behaviour.
 
 ## Acceptance criteria

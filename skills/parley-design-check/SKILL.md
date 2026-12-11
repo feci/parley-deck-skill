@@ -30,7 +30,7 @@ Preserve checker commands, reports, and verdict tokens. Apply STE to your explan
 - Run the checker before review. Enter its findings in the ledger so reviewers can examine the remaining questions.
 - Use it on the single-agent fast path for a change within a ratified system.
 - Check a project's conformance claim.
-- Use the exit code in a pre-commit or CI check.
+- Use the exit code as the gate in a pre-commit or CI check.
 
 Never use the checker as a substitute for human judgment. Source alone cannot establish most judgments about a machine-made appearance. The checker reports what it cannot judge and never gives those items a pass.
 
@@ -114,7 +114,7 @@ The scalar lexer rejects unquoted `,`, `[`, `]`, `{`, `}`, and `#`. It also reje
 
 The registry includes `parley-design/references/RULES.md` and the adjacent surface annexes. The lookup order is explicit `--registry`, `PDS_REGISTRY`, then the installed sibling `parley-design`. The last fallback searches a bounded number of parent directories from the working directory.
 
-- A test verifies that the checker has no bundled registry. All checks use the ratified rules.
+- A test verifies that the checker has no bundled registry. A bundled copy could enforce rules that nobody ratified.
 - Without a registry, the checker refuses rule checks, reports the reason on stderr, and exits 3. It still runs independent structural and token checks. An absent explicit `--registry` causes refusal without fallback.
 - Each report includes `implements: PDS/1.0`, the registry version, and its digest. The digest contains the first twelve hex characters of SHA-256 over the registry file.
 - A duplicate rule ID stops the run and identifies both sites. Unknown keys produce warnings except for `x-` keys. Unknown rule IDs give `UNJUDGEABLE`.
@@ -130,7 +130,7 @@ Each undecidable rule in scope receives `UNJUDGEABLE` and a reason:
 - No detector implements the rule. Two thresholds use calibration values in surface-annex prose. The checker keeps no separate copy.
 - A `system` rule lacks a ratified `CONTRACT`.
 - The supplied paths lack required inputs.
-- A source file could only be partially tokenized.
+- The scanner could tokenize only part of a source file that the rule uses.
 
 Rules for other surfaces appear as out of scope. They receive no pass.
 
@@ -143,7 +143,7 @@ The checker recomputes conditions that depend on the run's own claims.
 | Recusal (§5 rule 2) | The critique's artifact path identifies its author. A declared `agent` that differs from the author ID in the filename fails the check. A derived proposer ID fails for that proposer's direction. |
 | G1 sharing | Use recorded `g1-signatures` and this run's ban-list findings before waivers. |
 | G2 winner's token file | Read the file again. Compare its digest with `tokens-digest` in the VERDICT. |
-| `waived` winner VIOLATION | Require a valid, unexpired, independent countersignature. The entry must cover the winner's DIRECTION or its named token file. |
+| `waived` winner VIOLATION | Require a valid, unexpired entry with an independent countersignature. The entry must cover the winner's DIRECTION or its named token file. |
 | Waiver independence | Both IDs must occur in the artifact roster. Without a roster, the finding stays open. |
 | Process order (§1 rule 1) | Check each artifact against the step-to-phase mapping. Never use artifact counts to decide process order. Counts alone miss swapped rounds. |
 | Primary-axis assignment (§4 rule 2) | Recompute the U1 rotation from the brief's declared axes. Compare it with the DIRECTION's `assigned-position`. |
@@ -173,12 +173,12 @@ Limit the verdict to the observed tier and the inputs that the checker could rea
 
 These checker conventions use existing format extensions. These conventions do not change the doctrine.
 
-- Declare text pairings under `$extensions["org.parley.pds"].pairings`. Each `{text, on, kind}` entry uses `text`, `large-text`, or `non-text` for `kind`. Without pairings, the contrast floor is `UNJUDGEABLE`.
+- In the token document, declare text pairings under `$extensions["org.parley.pds"].pairings`. Each `{text, on, kind}` entry uses `text`, `large-text`, or `non-text` for `kind`. Without pairings, the contrast floor is `UNJUDGEABLE`.
 - Set `$extensions["org.parley.pds"].reserved: true` for a token held in reserve. This distinguishes a deliberate choice from an abandoned token.
 - Join token path components with hyphens. Split camel-case boundaries and convert letters to lowercase. For example, `color.text.muted` becomes `--color-text-muted`.
-- Optional contract keys include `states`, `effect-budget`, `tokens`, `waivers`, and `faces`. Each face can be a name or a `{name, why}` entry with its reason.
+- The checker reads the optional contract keys `states`, `effect-budget`, `tokens`, `waivers`, and `faces`. Each face can be a name or a `{name, why}` entry with its reason.
 - Any run artifact can declare a `gates` list. Each entry has an `id` and an `outcome` of `pass`, `fail`, or `abstain`.
-- Any run artifact can declare `g1-signatures`. Use one `{direction: <handle>, fires: [...]}` entry per direction. Write each fired ID as `rule-id=the declared value that evidenced it`. A flat list fits the canonical frontmatter depth limit. Only the registry defines the ban list.
+- Any run artifact can declare `g1-signatures`. Use one `{direction: <handle>, fires: [...]}` entry per direction. Write each fired ID as `rule-id=the declared value that evidenced it`. A flat list fits the canonical frontmatter depth limit. Do not configure the ban list here. The checker derives it from the registry as `RULES.md` does.
 
   The checker also recomputes sharing from its ban-list findings against direction artifacts. A recorded signature that omits an observed ID fails G1. G1 reads findings before waivers because a single-file waiver cannot change what two directions share.
 - Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. Check both IDs against the run's DIRECTION and CRITIQUE authors, Decider, and Design System author. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. Every rejection produces a `waiver rejected:` line with both IDs. Supply the run's design artifacts with the source to support a waiver.
@@ -188,7 +188,7 @@ These checker conventions use existing format extensions. These conventions do n
 
 Read waivers from the file named in the contract or from `--waivers`. Each entry needs a rule ID, path scope, reason, expiry, granting participant, and countersignature. Resolve the scope relative to the waiver file or working directory. For a detector finding, the scope must resolve to the affected file. For a VERDICT's `waived` answer, it must resolve to the winner's DIRECTION or its named token file. Both checks use the same path test.
 
-Require exactly one rule ID. Reject wildcard IDs, scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
+Reject an entry that names more than one rule through a wildcard. Reject scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
 
 A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.
 
@@ -196,7 +196,7 @@ Reject the waiver if a signer appears only in an artifact that signer wrote. Rej
 
 ## Conformance levels
 
-Declare each obligation before the checks. An undeclared obligation cannot verify a level. The report lists every obligation, its requirements, and its result. Missing evidence gives `unverified`. In that case, the level reports `not verified` and the run exits non-zero.
+A level consists of obligations. The checker declares each obligation before it tests it. An undeclared obligation cannot verify a level. The report lists every obligation, its requirements, and its result. Missing evidence gives `unverified`. In that case, the level reports `not verified` and the run exits non-zero.
 
 | Level | Required evidence |
 |---|---|

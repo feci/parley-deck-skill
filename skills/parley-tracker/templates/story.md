@@ -40,7 +40,7 @@ The claim command updates status and assignee in the canonical ticket. It reuses
 - If the scan fails, the command refuses the claim and exits non-zero.
 
 ## [A] Agent directives
-The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Read the whole ticket before a claim. Run the gap-scan. If a required slot lacks a value or `n/a`, refuse the claim. Return `BLOCKED: <slot>`.
+The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Read the whole ticket before a claim. Run the gap-scan. If a required slot has neither a value nor `n/a`, refuse the claim with `BLOCKED: <slot>`.
 
 The likely allowed file is below. Other files may be relevant.
 
@@ -50,8 +50,8 @@ Do not modify `skills/parley-tracker/templates/`. Use the validate module for th
 
 ## Acceptance criteria
 <!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B] to state the business value explicitly. Include at least one happy-path AC. Include at least one edge, error, or offline AC, or state n/a with a reason. -->
-- AC-1 [B][A][T] Given an unclaimed ticket passes validation, When its author claims it, Then status is in-progress and the author is assignee.
-- AC-2 [A][T] Given another assignee has an in-progress ticket, When a second author claims it, Then the command refuses without edits (error path).
+- AC-1 [B][A][T] Given an unclaimed ticket passes the gap-scan, When an author claims it, Then the file records in-progress and that assignee.
+- AC-2 [A][T] Given another assignee has an in-progress ticket, When an author attempts a second claim, Then the command refuses without edits (error path).
 - AC-3 [T][NFR] Measurable: claiming runs the readiness scan and exits non-zero on failure.
   Verify: `node skills/parley-tracker/bin/claim.js --assignee me skills/parley-tracker/templates/story.md`
 

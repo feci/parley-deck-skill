@@ -13,8 +13,8 @@ Observe these limits throughout the bid.
 
 - Never request, inspect, store, or transmit passwords, cookies, tokens, MFA codes, browser storage, or private keys.
 - Establish which platform accepts submissions. A discovery site alone does not establish that fact.
-- Distinguish upload from submission. A click alone proves neither.
-- Identify content by raw bytes when available. A filename alone is insufficient.
+- Distinguish upload from submission. Never treat a browser click as proof.
+- When raw bytes are available, never identify content by filename alone.
 - Never use model inference, supplier evidence, or group-company evidence to make an unsupported bidder commitment.
 - Leave legal authority, tax treatment, price adequacy, risk acceptance, and the final bid decision to a human.
 - Reconcile an ambiguous final action through read-only checks before any retry.
@@ -36,7 +36,7 @@ Use the tender language for buyer-facing text. The STE rule exempts all buyer-fa
 ## Start every engagement
 
 1. Locate the bid workspace. To create it or fill gaps, use `scripts/init_bid_workspace.py`. A repeat run preserves protected files and rejects a bid-ID mismatch.
-2. Record `discovery_source` and the authoritative origin notice or procedure separately. Also record `submission_platform`, `platform_family`, and the specific `deployment_profile`.
+2. Record `discovery_source` and the authoritative origin notice or procedure separately. Record `submission_platform`, `platform_family`, and the specific `deployment_profile` as separate fields too.
 3. Read [workflow-and-release.md](references/workflow-and-release.md), [evidence-and-state.md](references/evidence-and-state.md), and [hitl-and-recovery.md](references/hitl-and-recovery.md).
 4. Read only the additional references that apply.
    - discovery and monitoring: [discovery.md](references/discovery.md);
@@ -46,7 +46,7 @@ Use the tender language for buyer-facing text. The STE rule exempts all buyer-fa
    - platform work: [platform-adapter-contract.md](references/platform-adapter-contract.md) plus the selected platform reference;
    - German procedure context: [jurisdiction-de.md](references/jurisdiction-de.md).
 5. Inventory current authoritative documents and binding communications before the draft. Preserve originals. Record raw SHA-256 hashes.
-6. Qualify the opportunity before major work. Stop for a hard eligibility, deadline, authority, signature, or mandatory-evidence failure. Continue only if a human explicitly selects `pursue-with-conditions`.
+6. Qualify the opportunity before major work. Stop for a hard eligibility, deadline, authority, signature, or mandatory-evidence failure. After such a failure, continue only if a human explicitly selects `pursue-with-conditions`.
 7. Keep every uncertain claim open until evidence or a named human attestation closes it.
 
 ## Lifecycle
@@ -85,7 +85,7 @@ Each approval applies once to its specific action and fingerprint. It transfers 
 
 ## Prepare and challenge
 
-Record each requirement separately in `assets/templates/requirements-register.csv`. Keep these distinctions.
+Build an atomic requirements register from `assets/templates/requirements-register.csv`. Keep these distinctions.
 
 - Record buyer authority separately from the source of each bidder claim.
 - Distinguish standard, configuration, customization, integration, third-party, roadmap, deviation, and decline strategies.
@@ -95,15 +95,15 @@ Record each requirement separately in `assets/templates/requirements-register.cs
 
 Use `assets/templates/qualification-brief.md`, `bid-book.md`, and `pricing-worksheet.csv`. Keep items with unknown applicability active until you resolve them.
 
-For material bids, follow [parley-integration.md](references/parley-integration.md). Parley agents analyze artifacts only. They must never operate the portal.
+For material bids, use Parley as described in [parley-integration.md](references/parley-integration.md). Parley agents analyze artifacts only. They must never operate the portal.
 
 If the buyer does not guarantee negotiation, treat the first offer as directly acceptable. Never rely on later negotiation to resolve price, scope, evidence, authority, contract, security, or delivery risk.
 
 ## Freeze and validate
 
 1. Resolve each blocker or record an explicit disposition.
-2. Record the responsible human's decision on bid/no-bid, price and economics, authority and signature, legal/tax/security positions, deviations, and supplier/delivery commitments.
-3. Put only intended submission files in the exact candidate directory.
+2. Record human decisions on bid/no-bid, price/economics, authority/signature, legal/tax/security positions, deviations, and supplier/delivery commitments. Name the decision maker for each.
+3. Create an exact candidate directory with only the intended submission files.
 4. Generate a deterministic manifest:
 
    ```bash
@@ -130,7 +130,7 @@ If the buyer does not guarantee negotiation, treat the first offer as directly a
    ```
 
 7. Bind the reconciled account, bidder, target, authority roles, declarations, deterministic price digest, signature regime, deadline, and first-offer decision. Freeze only with E2 approval from the named commercial approver. Bind that approval to the exact manifest and release ID.
-8. A material change makes the freeze stale and reopens affected workstreams. This includes files, price, authority, suppliers, assumptions, delivery model, deadline, and binding documents. Close each workstream only through `bid_state.py close-workstream` with named-owner evidence. An open workstream blocks a new freeze.
+8. A material change to files, price, authority, suppliers, assumptions, delivery model, deadline, or binding documents makes the freeze stale. Such a change reopens affected workstreams. Close each workstream only through `bid_state.py close-workstream` with named-owner evidence. An open workstream blocks a new freeze.
 9. Never reuse a release ID for different bytes, bindings, or adapter maturity. The append-only history enforces release identity.
 
 ## Bind, stage, submit, and verify
@@ -143,7 +143,7 @@ Read [platform-adapter-contract.md](references/platform-adapter-contract.md) and
 
 Adapter maturity grants no permission. Stop for UI drift, undeclared variants, identity mismatch, missing origin evidence, or unsupported signature or receipt behaviour.
 
-Before E6, inspect the visible fields and staged files on the portal without edits. Request one fresh approval for the irreversible effect and exact target.
+Before E6, inspect the visible fields and staged files on the portal without edits. Then request one fresh approval that names the irreversible effect and exact target.
 
 Supply an explicit portfolio root before entry or re-entry into `awaiting-final-approval` or `submitting`. The state tool refuses entry unless it can exclude another bid in that window.
 

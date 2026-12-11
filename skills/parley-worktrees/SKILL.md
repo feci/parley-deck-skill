@@ -53,7 +53,7 @@ Before concurrent sessions start, check their declared file sets. For an interse
 
 ## 1. Model
 
-Worktrees share one repository and Git object store. Each session has a working directory, index, `HEAD`, and branch. Git can expose competing edits as merge conflicts.
+Worktrees share one repository and Git object store. Each session has its own working directory, index, `HEAD`, and checked-out branch. Git can expose competing edits as merge conflicts.
 
 ```bash
 git worktree list
@@ -132,7 +132,7 @@ git merge --no-ff origin/idea/<slug>/round-01-<agent-id> \
 git push origin idea/<slug>
 ```
 
-> If the base worktree already has `idea/<slug>`, use it for design. Never check out that branch twice.
+> If the base worktree already has `idea/<slug>` checked out, use it for design. Never check out the same branch in a second worktree at the same time.
 
 ### 3.3 Provision Phase-5 implementer worktrees
 
@@ -184,7 +184,7 @@ git submodule status --recursive
 
 Sparse-checkout limits visible files and edits. The scope comes from `FINAL.md` and `IMPLEMENTATION.md`.
 
-Each worktree needs its own submodule checkout state. Give each agent its own submodule branch if it edits that branch. Never share a detached submodule worktree for writes.
+Each worktree needs its own submodule checkout state. If agents edit submodule branches, give each agent its own branch in the submodule. Never share a detached submodule worktree for writes.
 
 ### 3.5 Implement (per implementer worktree)
 
@@ -267,7 +267,7 @@ git worktree repair    # fix bookkeeping if a worktree dir was MOVED (not delete
 
 ## 4. Decision rules
 
-Use worktrees for concurrent sessions or clean feature, package, service, or ownership boundaries. Also use them for Phase 5 tests, installations, generated files, or other local state. Use worktrees when agents need different environments, ports, databases, caches, or branch heads.
+Use worktrees when sessions touch the same repository concurrently or work splits cleanly by feature, package, service, or ownership. Also use them for Phase 5 tests, installations, generated files, or other local state. Use worktrees when agents need different environments, ports, databases, caches, or branch heads.
 
 Skip worktrees for a single owned protocol file without code or a trivial sequential edit to one file. Skip them if the base is unclean.
 
@@ -303,16 +303,16 @@ Only a non-owner may give the verdict in its own record.
 For `PRIMARY`, quote your check command, its inputs at that commit, and the relevant output.
 You can also quote the relevant passage of an authoritative record with its stable locator.
 
-A row moves from `open` to `claimed`, `in-progress`, `review`, then `done`. Use `review` after the integration merge and `done` after removal or pruning. Use `paused` to retain the claim and worktree during a build interruption without active build resources.
+A row moves from `open` to `claimed`, `in-progress`, `review`, then `done`. Use `review` after the integration merge and `done` after removal or pruning. During a build interruption, `paused` can retain the claim and worktree without active build resources.
 
 Claim rule:
 
 - Claim only your own row or an `open` row. Leave another agent's `claimed` or `in-progress` row alone.
 - Name the branch, worktree path, and file boundary in the claim.
-- Before implementation, split shared files into disjoint boundaries or serialize the edits through the integration owner.
-- Git reports competing edits in `IMPLEMENTATION.md`. After a conflict, read the current file, select an unclaimed boundary, and retry.
+- If two agents need the same files, split their boundaries before implementation so the file sets are disjoint. Alternatively, serialize those edits through the integration owner.
+- Git reports competing edits in `IMPLEMENTATION.md`. After a conflict, the losing writer reads the current file, selects an unclaimed boundary, and retries.
 
-With `parley-tracker`, record `worktree: { path, branch, base }` on every subtask ticket. The `status`, `assignee`, and `worktree` edit records the equivalent claim in the ticket. The subtask files serve as the lock manifest. Neither form needs a claim server.
+With `parley-tracker`, each subtask ticket carries a `worktree: { path, branch, base }` field. The `status`, `assignee`, and `worktree` edit records the equivalent claim in the ticket. The subtask files serve as the lock manifest. Neither form needs a claim server.
 
 ## 6. File-set disjointness rule
 
@@ -363,7 +363,7 @@ if shared:
 print("disjoint")
 ```
 
-Both helpers compare two `files` glob lists. For any intersection, split the boundaries or serialize the edits through the integration owner (§4).
+Both helpers compare two `files` glob lists and report their intersection. For any intersection, split the boundaries or serialize the edits through the integration owner (§4).
 
 ## 7. Runtime detect-and-adopt
 
@@ -373,7 +373,7 @@ Agent IDEs and CLIs may create a worktree for the branch. In that case, use thes
 - Apply the claim, disjointness check, lifecycle, and cleanup rules.
 - Keep Git and the runtime responsible for their worktree mechanics.
 
-Record the actual runtime path verbatim, even when it differs from the preferred layout. Leave the worktree there.
+Record the actual runtime path verbatim in the manifest, even when it differs from the preferred layout. Leave the worktree there.
 
 ## 8. Pitfalls
 

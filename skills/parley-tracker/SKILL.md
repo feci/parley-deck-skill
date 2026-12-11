@@ -7,7 +7,7 @@ description: "Author epics, user stories, and technical subtasks as canonical ma
 
 Use this optional Parley Deck add-on to write epics, stories, and technical subtasks. Each ticket serves business readers, technical readers, and the AI agent that implements it.
 
-The Markdown contract and field schema are independent of vendor, tracker, and runtime. Map them to Jira, Linear, GitHub Issues, GitLab, Trello, or a plain kanban board. The skill writes text and emits a payload. Credentials belong to the connector. Keep unsupported fields in the file.
+The Markdown contract and field schema are independent of vendor, tracker, and runtime. A connector can map them to trackers such as Jira, Linear, GitHub Issues, GitLab, Trello, or a kanban board. The skill writes text and emits a payload. Credentials belong to the connector. Keep unsupported fields in the file.
 
 ## Core Rule
 
@@ -21,7 +21,7 @@ This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. Fi
 - On `--pull`, copy only fields listed in `mirror-owned` from the tracker into the file. The default is `[status, assignee]`. Report other differences as conflicts.
 - If the tracker lacks a field, omit it from the mirror. Keep its value in the canonical file.
 
-A tracker comment, status change, or acceptance edit cannot silently change a requirement. Return requirement changes to Parley through a round, an inbox escalation, or an `IMPLEMENTATION.md` update. See [Relationship to Parley Deck core](#relationship-to-parley-deck-core).
+A tracker comment, status change, or acceptance edit cannot silently change a requirement. For a requirement change found in a tracker, use a new Parley round, inbox escalation, or `IMPLEMENTATION.md` update. See [Relationship to Parley Deck core](#relationship-to-parley-deck-core).
 
 ## Writing standard (ASD-STE100)
 
@@ -172,7 +172,7 @@ Run the gap-scan before you claim a ticket. The validator runs every check and r
 2. Populate `id`, `type`, `title`, `status`, and `parent`. Use `n/a` for an epic's parent. Each `dod` entry must identify an existing `AC-N`.
 3. Supply `assignee`, `priority`, `labels`, `worktree`, and `mirror-owned` with values or explicit `n/a`. Populate `canonical_source` for stories and subtasks. An epic may use `n/a`.
 4. Use valid `type` and `status` values. Use a valid `priority` when set.
-5. Populate `files`, `apis`, and `arch`, or use explicit `n/a` for each applicable field.
+5. Supply a value or explicit `n/a` for each of `files`, `apis`, and `arch`.
 6. Remove `<...>` placeholders from all required fields, acceptance criteria, and the `At a glance`, `[B]`, and `[T]` sections. Use `n/a (reason)` where applicable.
 7. Fill `At a glance`, `[B] Business`, and `[T] Technical`. The validator accepts `n/a (reason)`, typically for a subtask's business section.
 8. Fill `[A] Agent directives` with at least one `Do not` constraint.
@@ -184,7 +184,7 @@ On failure, return `BLOCKED: <failing check>` or add a question under `Open ques
 The ticket commands enforce readiness.
 
 - `bin/claim.js` runs the gap-scan before it sets `status: in-progress`. On failure it prints `BLOCKED:`, exits non-zero, and leaves the file intact.
-- For backlog readiness, run `validate --strict --dir <tickets-dir>` or `--strict <glob>` with the sibling tickets. This checks each parent against an existing file. Single-file `validate <ticket.md>` checks only the syntax of a non-empty parent reference other than `n/a`.
+- For a whole-tree scan, run `validate --strict --dir <tickets-dir>` or `--strict <glob>` with the sibling tickets. Use `--strict --dir` for backlog readiness. This checks each parent against an existing file. Single-file `validate <ticket.md>` checks only the syntax of a non-empty parent reference other than `n/a`.
 
 Both commands run on modern Node without dependencies. Use `node bin/validate.js <ticket>` or `node bin/claim.js --assignee <who> <ticket>`.
 
@@ -219,13 +219,13 @@ You can also quote the relevant passage of an authoritative record with its stab
 ## Quality and decomposition
 
 - Use INVEST for stories. A story must be Independent, Negotiable, Valuable, Estimable, Small, and Testable. Independence permits parallel work. Keep each story within an agent's context and provide clear assertions.
-- Split an epic into vertical stories. Each delivers one independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Only its parent story delivers independent end-to-end value. Give each subtask a disjoint `files` set to prevent conflicts during parallel work. A per-subtask worktree can enforce that boundary.
+- Split an epic into vertical stories. Each delivers one observable, independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Only its parent story delivers independent end-to-end value. Give each subtask a disjoint `files` set to prevent conflicts during parallel work. A per-subtask worktree can enforce that boundary.
 - The readiness check rejects "improve", "support", "handle", or "integrate" alone without an observable criterion. It also rejects tickets with missing `[A]` directives, missing NFR commands, or blank required slots. Rewrite tickets that fail either check. Never mark them `ready` before the rewrite.
 
 Decomposition discipline:
 
 - Use one epic per coherent business outcome. Never create an epic per technical layer.
-- Use one story per independently valuable, user-visible behaviour through all layers.
+- Use one vertical, end-to-end story per independently valuable, user-visible behaviour.
 - Split a story into technical subtasks with disjoint file scopes for implementation and review.
 - Give each AI-assigned ticket a `canonical_source` path and revision, `files`, test expectations, and the assumption policy. Include `apis` and `arch` or `n/a`.
 
@@ -285,7 +285,7 @@ This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. Fi
 
 - This skill defines decision rules and emits a Markdown file with a neutral JSON or YAML representation of its frontmatter.
 - Enable a separate connector to create or update live tracker records through MCP, REST, or CLI. The core skill must never perform authentication or hold credentials.
-- A projection plugin may add native fields such as sprint or cycle to the mirror. Keep those fields outside the canonical schema.
+- A projection plugin may add native fields such as sprint or cycle to the mirror. Keep tracker-specific fields in the mirror and outside the canonical file.
 
 ## Relationship to Parley Deck core
 
