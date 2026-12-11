@@ -20,55 +20,42 @@ tracker: { provider: generic, external_id: n/a, url: n/a }   # filled after crea
 
 # Add a claim command that gates on the readiness scan
 
-<!-- This is a FILLED, self-passing example. A subtask is a TECHNICAL unit with a
-     DISJOINT file scope; it is NOT independently end-to-end valuable (its parent
-     story is). Copy it, then replace every value (id, title, SLUG, REVISION,
-     AGENT-ID, COMMIT-SHA, the prose) with your own. `validate` FAILS on any
-     leftover <...> placeholder, so a half-filled copy cannot be marked ready. -->
+<!-- This complete example passes validation. A subtask has a disjoint technical scope. Its parent story supplies the end-to-end business value. Copy the file. Replace the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. Validation fails on any remaining <...> placeholder. -->
 
 ## At a glance
 <!-- MANDATORY 2-4 lines, all three audiences. Surface any constraint that materially alters the outcome. -->
-Ship a claim command that runs the readiness scan and writes the claim only on pass ·
-scope = one new bin command, no template or schema change · done when a passing
-ticket is claimed and a failing ticket is refused with a non-zero exit.
+The claim command must run the readiness scan before it writes a claim.
+The change adds one command and preserves the templates and schema.
+The command must claim a passing ticket and exit non-zero for a failing ticket.
 
 ## [B] Business
-n/a (this subtask has no standalone business value; it enables parent story S-001)
+n/a (this subtask enables parent story S-001 and has no standalone business value)
 
 ## [T] Technical
-Objective: implement the claim command so the parent story's claiming capability works.
-Interfaces / contracts: reuse the validate module's single-file check as the gate.
-Implementation notes: on pass, write status: in-progress + assignee; on fail, exit non-zero and write nothing.
-NFR (state explicitly where it applies; do not imply): runs as one command, no network.
-Out of scope: tracker projection, locking servers, claim expiry.
+Implement the claim command for the parent story. Reuse the validate module's single-file check. On success, write `status: in-progress` and the assignee. On failure, exit non-zero without a write. The command must run offline in one invocation. Tracker projection, locking servers, and claim expiry are outside scope.
 
 ## [A] Agent directives
-Canonical source: parley-deck/ideas/SLUG/FINAL.md@REVISION.
-Run the gap-scan before claiming; on any missing required slot, return `BLOCKED: <slot>`.
-Allowed files / areas (likely, not exhaustive):
-- skills/parley-tracker/bin/claim.js
-Do not modify:
-- skills/parley-tracker/bin/validate.js
-- skills/parley-tracker/templates/
-Do not (negative scope — keep at least one explicit constraint):
-- change a public API / interface without raising an Open question
-- change a stored schema without raising an Open question
-- broaden the `files` scope beyond this subtask without recording it in IMPLEMENTATION.md
-- weaken validation or security behaviour
-Assumption policy: if a required behaviour is undefined, stop and ask — never invent it.
+The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-scan before a claim. Return `BLOCKED: <slot>` for a missing required slot. Likely allowed files include the following.
+
+- `skills/parley-tracker/bin/claim.js`
+
+Do not modify `skills/parley-tracker/bin/validate.js`.
+Do not modify `skills/parley-tracker/templates/`. Keep at least one explicit constraint.
+
+- Raise an Open question before changing a public API or interface.
+- Raise an Open question before changing a stored schema.
+- Record an expansion of the `files` scope in `IMPLEMENTATION.md` before work outside this subtask.
+- Do not weaken validation or security behaviour. If a required behaviour is undefined, stop and ask.
 
 ## Acceptance criteria
-<!-- AC-N, audience-tagged. Behaviour -> Gherkin; NFR -> measurable bullet + mandatory Verify:.
-     Required: >=1 happy-path AC AND >=1 edge/error AC (or n/a with reason). -->
-- AC-1 [A][T] Given a ticket that passes the readiness scan, When claim runs, Then
-  the file is written with status in-progress and the given assignee.
-- AC-2 [A][T] Given a ticket that fails the readiness scan, When claim runs, Then
-  the command exits non-zero and the file is left unchanged (error path).
+<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Include a happy path. Include an edge or error case, or state n/a with a reason. -->
+- AC-1 [A][T] Given a ticket passes readiness, When claim runs, Then it writes in-progress status and the given assignee.
+- AC-2 [A][T] Given a ticket fails readiness, When claim runs, Then it exits non-zero without a write (error path).
 - AC-3 [T][NFR] Measurable: the subtask's tests pass on the integration branch.
   Verify: `node --test "skills/parley-tracker/bin/*.test.js"`
 
 ## Definition of Done / Verification
-<!-- Tick each AC when it passes; record the verifying commit sha. -->
+<!-- Check each AC when it passes. Record its verification commit. -->
 - [ ] AC-1 (Verify: claim writes the file on a passing ticket) — COMMIT-SHA
 - [ ] AC-2 (Verify: claim refuses and exits non-zero on a failing ticket) — COMMIT-SHA
 - [ ] AC-3 (Verify: `node --test "skills/parley-tracker/bin/*.test.js"`) — COMMIT-SHA

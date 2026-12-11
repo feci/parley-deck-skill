@@ -5,58 +5,52 @@ description: "Author epics, user stories, and technical subtasks as canonical ma
 
 # parley-tracker
 
-An opt-in Parley Deck addon skill for authoring epics, stories, and technical
-subtasks that are simultaneously readable by a **business** reader, a
-**technical** reader, and an **AI agent** that implements them.
+Use this optional Parley Deck add-on to write epics, stories, and technical subtasks. Each ticket serves business readers, technical readers, and the AI agent that implements it.
 
-The skill is vendor-, tracker-, and runtime-agnostic. It defines a neutral
-markdown contract and a neutral field schema; mapping to a concrete tracker
-(Jira, Linear, GitHub Issues, GitLab, Trello, a plain kanban board) happens at
-the edge, with graceful degradation. The skill itself authors text and emits a
-payload — it never holds tracker credentials.
+The Markdown contract and field schema are independent of vendor, tracker, and runtime. Map them to Jira, Linear, GitHub Issues, GitLab, Trello, or a plain kanban board. The skill writes text and emits a payload. Credentials belong to the connector. Keep unsupported fields in the file.
 
 ## Core Rule
 
 **The tracker is a mirror. The markdown ticket files are canonical.**
 
-A ticket lives as a markdown file in the repo. Its YAML frontmatter is the
-machine contract; its body is the human contract. A tracker (Jira, Linear,
-GitHub Issues, GitLab, Trello, …) is a downstream *projection* of that file,
-never a source of truth.
+Each ticket lives in the repository. YAML frontmatter supplies the machine contract. The body supplies the human contract. Trackers display a projection of that file.
 
-- Sync is **one-way (file → tracker)** by default.
-- A `--pull` reconcile writes tracker-side edits back into the file **only** for
-  fields the file flags `mirror-owned` (default `[status, assignee]`). Any field
-  not listed is never written back; divergence on a non-mirror-owned field
-  surfaces as a conflict, not a silent overwrite.
-- **Graceful degradation:** a field the target tracker lacks is dropped from the
-  *mirror*, never from the *file*. The file stays whole; only the projection
-  loses fidelity.
+This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. File-to-tracker sync and `--pull` require a separate connector.
 
-A tracker comment, status flip, or hand-edited acceptance criterion can never
-silently change a requirement. Requirement changes discovered in a tracker
-return to Parley through a new round, an inbox escalation, or an
-`IMPLEMENTATION.md` update — see "Relationship to Parley Deck core" below.
+- The default sync direction is file to tracker.
+- On `--pull`, copy only fields listed in `mirror-owned` from the tracker into the file. The default is `[status, assignee]`. Report other differences as conflicts.
+- If the tracker lacks a field, omit it from the mirror. Keep its value in the canonical file.
+
+A tracker comment, status change, or acceptance edit cannot silently change a requirement. Return requirement changes to Parley through a round, an inbox escalation, or an `IMPLEMENTATION.md` update. See “Relationship to Parley Deck core.”
+
+## Writing standard (ASD-STE100)
+
+Use ASD-STE100 Issue 9 for new English prose, including work outside a Parley idea.
+In an idea, follow the live writing policy. Read Appendix B if the deck has adopted it.
+Respect a documented working-language override. Apply any valid `ste_output: false` exception only to its idea.
+
+Outside an idea, read `../parley-deck/references/STE100.md`.
+If absent, use `skills/parley-deck/references/STE100.md` from the same package version.
+Preserve all Appendix B exemptions, including quotations, code, required syntax, and tool output. Apply STE to the surrounding prose.
+
+Preserve ticket IDs, audience tags, `[NFR]`, required headings, and the `n/a (reason)` syntax. Keep Gherkin keywords (`Given`, `When`, `Then`) and `Verify:` commands exact. Apply STE to the clauses and ticket prose.
+
+Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
 
 ## When to use this skill
 
 Use it when:
 
-- A Parley Deck idea (`parley-deck/ideas/<slug>/FINAL.md`) must become a backlog
-  of work items.
-- A backlog must be readable by non-technical stakeholders *and* drive AI
-  implementers without hidden assumptions.
-- Tickets must survive a tracker migration (the canonical file is the asset; the
-  tracker is replaceable).
-- Multiple implementers will pick up work in parallel and you need each item's
-  scope (its `files` set) to be explicit so work can be split without collisions.
+- A Parley idea needs a backlog from `parley-deck/ideas/<slug>/FINAL.md`.
+- Business readers need to understand the backlog and AI implementers need explicit assumptions.
+- Canonical files must survive a tracker migration.
+- Parallel implementers need explicit `files` boundaries to avoid collisions.
 
-Skip it for throwaway notes, or when the team's tracker is genuinely the system
-of record and there is no canonical-file requirement.
+Skip this skill for temporary notes. Also skip it when the tracker is authoritative and the team has no canonical-file requirement.
 
 ## File layout
 
-Tickets live under a `tickets/` tree whose path mirrors the epic hierarchy:
+The `tickets/` paths follow the epic hierarchy.
 
 ```text
 tickets/<epic-slug>/epic.md
@@ -64,7 +58,7 @@ tickets/<epic-slug>/<story-slug>/story.md
 tickets/<epic-slug>/<story-slug>/<subtask-slug>/subtask.md
 ```
 
-The canonical design they trace back to stays in Parley:
+The authoritative design stays in Parley.
 
 ```text
 parley-deck/ideas/<slug>/00-prompt.md       # problem + participants (epic seed)
@@ -72,8 +66,7 @@ parley-deck/ideas/<slug>/FINAL.md           # authoritative design / spec
 parley-deck/ideas/<slug>/IMPLEMENTATION.md  # implementation state + validation
 ```
 
-The three canonical skeletons authors copy, and the readiness tooling, live
-next to this file:
+The package contains three templates and two readiness tools.
 
 ```text
 skills/parley-tracker/templates/epic.md     # filled, self-passing exemplars
@@ -83,38 +76,22 @@ skills/parley-tracker/bin/validate.js       # readiness gap-scan / lint
 skills/parley-tracker/bin/claim.js          # gap-scan-gated claim
 ```
 
-Each template is a **filled, self-passing example** (`validate` exits 0 on it):
-copy the matching one, then replace every value — `id`, `title`, the
-`SLUG`/`REVISION`/`AGENT-ID`/`COMMIT-SHA` markers, and the prose — with your own.
-Never delete a required slot — mark it `n/a (reason)` instead. Because `validate`
-fails on any leftover `<...>` placeholder, a half-filled copy cannot be marked
-ready by mistake.
+Each template passes validation with exit 0. Copy the template for the ticket type. Replace the ID, title, prose, and `SLUG`, `REVISION`, `AGENT-ID`, and `COMMIT-SHA` markers. Keep each required slot. Use `n/a (reason)` where applicable. Validation fails on an unreplaced `<...>` placeholder.
 
 ## One file, three audiences
 
-Every ticket is **one** file with an audience-tagged body and a YAML frontmatter
-metadata block. The audience tags are sections of that one file, not separate
-documents:
+Keep one file per ticket. Give it YAML frontmatter and one body with sections for all three audiences.
 
-- **`## At a glance`** — MANDATORY 2–4 lines, written for all three audiences:
-  one-sentence outcome · one-sentence scope · one-sentence done-when. It must
-  surface any constraint that materially alters the outcome, because a
-  stakeholder may read only this block. It is the only mandatory cross-audience
-  block, and it is what makes a busy reader willing to open the file at all.
+- **`## At a glance`** is the only required cross-audience block. Use two to four lines. Give the outcome, scope, and completion condition one sentence each. Include any constraint that materially changes the outcome. A stakeholder may read only this block.
 - **`## [B] Business`** — value, who benefits, why now, the success indicator.
 - **`## [T] Technical`** — systems touched, interfaces, constraints, NFRs.
-- **`## [A] Agent directives`** — self-contained scope, explicit `Do` / `Do not`,
-  and the assumption policy. Must be non-empty and contain at least one
-  `Do not` constraint (it forces explicit negative scope).
+- **`## [A] Agent directives`** gives self-contained scope, explicit `Do` and `Do not` instructions, and the assumption policy. Include at least one `Do not` constraint.
 
-A human reader skims their own tag. An AI agent reads **all three sections plus
-the frontmatter**. Tooling MAY render a per-reader filtered view by tag, but the
-file is never split.
+A human can read the relevant tag. An AI agent reads all three sections and the frontmatter. A tool may filter by tag for display. Keep the file whole.
 
 ### Frontmatter metadata schema
 
-This is the neutral machine contract. Fields are mapped to a concrete tracker at
-the edge (see "Generic field schema → tracker mapping").
+The schema defines the machine contract. See “Generic field schema → tracker mapping” for tracker-specific mappings.
 
 ```yaml
 ---
@@ -140,15 +117,9 @@ tracker: { provider: generic, external_id: <filled-after-create>, url: <filled-a
 
 Rules:
 
-- `id` is immutable and never reused, even after a ticket is `dropped`.
-- `validate` requires the full canonical frontmatter the templates prescribe —
-  `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, `labels`,
-  `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and
-  `canonical_source` — each present and either populated or an explicit
-  `n/a (reason)`. `canonical_source` must be **populated** (not `n/a`) on a
-  story/subtask. Prefer an explicit `n/a (reason)` over silently omitting a slot.
-- Do not add fields not in this schema. Tracker-specific extras live in an
-  optional projection plugin (see vendor-neutrality), never in the canonical file.
+- Keep `id` immutable. Never reuse it, even after `dropped`.
+- Include all template fields required by `validate`. Identity and state fields are `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, and `labels`. Scope and evidence fields are `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and `canonical_source`. Supply values or an explicit `n/a (reason)` where allowed. A story or subtask needs a populated `canonical_source`.
+- Use only schema fields in the canonical file. Put tracker-specific fields in an optional projection plugin.
 - `parent` must resolve to an existing ticket file (or `n/a` for an epic).
 
 ### Body skeleton
@@ -171,36 +142,20 @@ Rules:
 
 ## Acceptance criteria (hybrid, audience-tagged, id'd)
 
-Every criterion is named `AC-N` and carries an audience tag (`[B]`, `[T]`,
-`[A]`, or a combination). The format depends on the kind of criterion:
+Give each criterion an `AC-N` ID. Add one or more audience tags from `[B]`, `[T]`, and `[A]`. Choose its form by type.
 
-- **Behavioural → Gherkin.** One `Given / When / Then` scenario per `AC-N`. Keep
-  the `Given` free of implementation detail a business reader cannot parse; push
-  implementation detail into the `[T]` section and reference it.
-- **Non-functional (perf, security, availability, reliability) → measurable
-  bullet + mandatory `Verify:` command.** Shape:
-  `<measurable statement with a number>. Verify: <single command>`. The `Verify:`
-  clause is mandatory: it is what makes the AC AI-checkable and reviewer-checkable
-  with one paste. **No `Verify:` command ⇒ the AC is not measurable ⇒ rewrite it.**
-  Tag a non-functional AC `[NFR]` (in addition to its audience tag). `validate`
-  **enforces** the split lightly: an `[NFR]`-tagged AC **must** carry a non-empty
-  `Verify:` command, and any AC with a `Verify:` line must supply a real command
-  (an empty `Verify:` fails). Behavioural ACs carry the Gherkin
-  `Given / When / Then`.
+- **Behavioural criteria.** Write one `Given / When / Then` scenario per `AC-N`. Use language that business readers understand in `Given`. Reference the implementation details in `[T]`.
+- **Non-functional criteria.** For performance, security, availability, or reliability, add `[NFR]` to the audience tag. Use `<measurable statement with a number>. Verify: <single command>`. Give agents and reviewers one command they can run. Rewrite an NFR without a command. The validator requires a non-empty command for each `[NFR]` and each supplied `Verify:` line.
 
 Required categories for any story or subtask:
 
 - At least one **happy-path** behavioural AC.
 - At least one **edge / error / offline** AC — or an explicit `n/a (reason)`.
-- **NFR ACs are required** where the item touches perf, security, or
-  availability, and are **forbidden from being implied** — write them as
-  measurable bullets with `Verify:`.
+- Give explicit measurable NFRs with `Verify:` when the item affects performance, security, or availability.
 
-Audience tags let a reviewer spot a story with only `[T]` ACs (a sign the
-business value was never stated) or a story with no `[A]` AC (a sign it is not
-actually AI-ready).
+Review the audience tags. Only `[T]` criteria can indicate missing business value. No `[A]` criteria can indicate missing instructions for the agent.
 
-Example (lifted shape — see the templates for full instances):
+The templates contain complete examples.
 
 ```markdown
 ## Acceptance criteria
@@ -211,74 +166,39 @@ Example (lifted shape — see the templates for full instances):
 
 ## No-assumption gap-scan (tool-enforced)
 
-Before an agent claims any ticket it MUST run the gap-scan. `validate` runs
-**every** check and **reports all errors** (it does not stop at the first one),
-so a single run shows the whole gap list. The checks it enforces:
+Run the gap-scan before you claim a ticket. The validator runs every check and reports all errors together.
 
-1. **Frontmatter present and parseable;** `validate` exits 0 only when all of the
-   below hold.
-2. **Required fields non-empty** (`id`, `type`, `title`, `status`, `parent`);
-   `parent` is non-empty or `n/a` (an epic must be `n/a`); every `dod` entry
-   references an existing `AC-N` id.
-3. **Full canonical schema present and populated-or-`n/a`:** `assignee`,
-   `priority`, `labels`, `worktree`, `mirror-owned`. `canonical_source` is
-   **required and populated** for a story/subtask (present-or-`n/a` for an epic).
-4. **Enums valid** (`type`, `status`, and `priority` when set).
-5. **`files` / `apis` / `arch` each populated or explicitly `n/a`.**
-6. **No unreplaced `<...>` placeholder** remains in any required field, in the
-   `At a glance` / `[B]` / `[T]` sections, or in any acceptance criterion — a
-   slot may instead be an explicit `n/a (reason)`. (This is what makes a
-   half-filled copy of a template fail until it is actually filled in.)
-7. **`At a glance`, `[B] Business`, `[T] Technical` sections non-empty**
-   (`n/a (reason)` accepted — typically a subtask's `[B]`).
-8. **`[A] Agent directives` non-empty** with at least one `Do not` constraint.
-9. **Every AC has an audience tag** and is either a Gherkin scenario or a
-   measurable bullet with a **non-empty** `Verify:` command; an `[NFR]`-tagged AC
-   **must** carry a `Verify:` command.
-10. **At least one happy-path (non-edge) AC** AND **at least one edge / error /
-    offline AC** (or an explicit `n/a (reason)`).
+1. Supply frontmatter that the validator can parse. Exit 0 requires all checks below to pass.
+2. Populate `id`, `type`, `title`, `status`, and `parent`. Use `n/a` for an epic's parent. Each `dod` entry must identify an existing `AC-N`.
+3. Supply `assignee`, `priority`, `labels`, `worktree`, and `mirror-owned` with values or explicit `n/a`. Populate `canonical_source` for stories and subtasks. An epic may use `n/a`.
+4. Use valid `type` and `status` values. Use a valid `priority` when set.
+5. Populate `files`, `apis`, and `arch`, or use explicit `n/a` for each applicable field.
+6. Remove `<...>` placeholders from all required fields, acceptance criteria, and the `At a glance`, `[B]`, and `[T]` sections. Use `n/a (reason)` where applicable.
+7. Fill `At a glance`, `[B] Business`, and `[T] Technical`. The validator accepts `n/a (reason)`, typically for a subtask's business section.
+8. Fill `[A] Agent directives` with at least one `Do not` constraint.
+9. Give each AC an audience tag and a Gherkin scenario or a measurable bullet with a non-empty `Verify:` command. Each `[NFR]` requires that command.
+10. Include a happy-path AC. Include an edge, error, or offline AC, or state `n/a (reason)` for that category.
 
-Any failure → the agent returns `BLOCKED: <failing check>` referencing the check,
-or opens an `Open questions` entry tagged `[needs:business|technical|decision]`.
-**It never proceeds by guessing.**
+On failure, return `BLOCKED: <failing check>` or add a question under `Open questions` with `[needs:business|technical|decision]`. Never guess.
 
-Enforcement is in the tool, not just the doc:
+The ticket commands enforce readiness.
 
-- The **`claim` command RUNS the gap-scan and refuses to set
-  `status: in-progress` on failure** (`bin/claim.js`; on a failed scan it prints
-  `BLOCKED:` and exits non-zero without writing the file). A template alone
-  cannot guarantee the agent stops; running the scan as part of `claim` does.
-  This is the single highest-leverage rule for AI output quality.
-- **Parent resolution** is only cross-checked when `validate` can see the sibling
-  tickets, i.e. in directory mode: run
-  `validate --strict --dir <tickets-dir>` (or `--strict <glob>`) for the
-  whole-tree gap-scan that resolves every `parent:` against the other files.
-  Single-file mode (`validate <ticket.md>`) checks one file in isolation and
-  treats any non-empty, non-`n/a` `parent` as a syntactic reference (it cannot
-  confirm the parent file exists). Use `--strict --dir` for the readiness gate
-  over a backlog.
+- `bin/claim.js` runs the gap-scan before it sets `status: in-progress`. On failure it prints `BLOCKED:`, exits non-zero, and leaves the file intact.
+- For backlog readiness, run `validate --strict --dir <tickets-dir>` or `--strict <glob>` with the sibling tickets. This checks each parent against an existing file. Single-file `validate <ticket.md>` checks only the syntax of a non-empty parent reference other than `n/a`.
 
-`bin/validate.js` and `bin/claim.js` are dependency-free and run on any modern
-Node (`node bin/validate.js <ticket>`, `node bin/claim.js --assignee <who>
-<ticket>`).
+Both commands run on modern Node without dependencies. Use `node bin/validate.js <ticket>` or `node bin/claim.js --assignee <who> <ticket>`.
 
 ## Definition of Done = AC-id checklist
 
-DoD is a checklist of **AC ids**, never prose, so it is mechanically verifiable.
-The `dod` frontmatter field lists the AC ids that must pass. Per ticket type:
+The `dod` field lists the AC IDs that must pass. Use a checklist of those IDs for each ticket type.
 
-- **Epic DoD:** all child stories are `done`; all epic ACs pass their `Verify:`;
-  non-goals respected (no scope-creep commits in the diff).
-- **Story DoD:** all ACs pass `Verify:`; `validate` exits 0; the claim is
-  released (`status: review`); linked subtasks are `done`.
-- **Subtask DoD:** all ACs pass `Verify:`; `validate` exits 0; tests are green on
-  the integration branch; every `dod` checkbox is ticked with a commit ref.
+- **Epic.** All child stories must be `done`. All epic ACs must pass `Verify:`. Check the diff for commits outside the stated scope.
+- **Story.** All ACs must pass `Verify:` and `validate` must exit 0. Release the claim with `status: review`. All linked subtasks must be `done`.
+- **Subtask.** All ACs must pass `Verify:` and `validate` must exit 0. Tests must pass on the integration branch. Check each `dod` box with its commit reference.
 
 ### The `## Definition of Done / Verification` checklist (recordable completion)
 
-Beyond the `dod` frontmatter ids, every ticket body carries a
-`## Definition of Done / Verification` section: one checkbox per AC, each naming
-its `Verify:` command and the commit that proved it, e.g.
+Add `## Definition of Done / Verification` to every ticket body. Give each AC a checkbox with its `Verify:` command and evidence commit.
 
 ```markdown
 ## Definition of Done / Verification
@@ -286,46 +206,32 @@ its `Verify:` command and the commit that proved it, e.g.
 - [ ] AC-2 (Verify: <cmd>) — <commit-sha>
 ```
 
-Ticking a box with its commit sha is how "this AC passed, here is the proof" is
-recorded in the canonical file — the boxes are filled as the work lands, never
-up front. All three shipped templates include this section pre-wired to their
-ACs; copy it and fill `<cmd>`/`<commit-sha>` as each AC verifies.
+All three templates include the checklist for their ACs. Fill `<cmd>` and `<commit-sha>` as each AC passes. Mark each box when the work lands.
+
+### Verification integrity (§15)
+
+Keep the AC ID, `Verify:` command, and commit in the checklist.
+A check mark records the implementer's report. For a Parley verdict, apply live `COOPERATION.md` §15.
+Only a non-owner may give that verdict.
+For `PRIMARY`, quote the command you ran, the inputs at that commit, and the relevant output.
+You can also quote the relevant passage of an authoritative record with its stable locator.
 
 ## Quality and decomposition
 
-- **INVEST governs stories.** Independent (so they are parallel-safe),
-  Negotiable, Valuable, Estimable, Small (so a story fits an agent's context),
-  Testable (clear assertions — the ACs).
-- **Stories are vertical end-to-end slices; subtasks are technical units.** A
-  **story** is split from an epic as a *vertical*, end-to-end slice that delivers
-  one observable, independently valuable behaviour (INVEST). A **subtask** is a
-  *technical unit* of one story — it is **not** independently end-to-end valuable
-  (its parent story is); it exists to make execution and review tractable. Split
-  a story into subtasks with **disjoint `files` sets**. Disjoint `files` sets are
-  what make parallel implementation safe by construction: two subtasks that never
-  touch the same file can be built concurrently with zero merge conflict. The
-  `files` field is the boundary; an isolation layer (e.g. a per-subtask worktree)
-  enforces it.
-- **Readiness lint (`validate`)** rejects vague tickets — anything that only says
-  "improve", "support", "handle", or "integrate" with no observable criteria —
-  and AI-unready tickets (no `[A]` directives, no `Verify:` on NFR ACs, blank
-  required slots). Rewrite, do not mark such a ticket `ready`.
+- Use INVEST for stories. A story must be Independent, Negotiable, Valuable, Estimable, Small, and Testable. Independence permits parallel work. Keep each story within an agent's context and provide clear assertions.
+- Split an epic into vertical stories. Each delivers one independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Its value comes from the parent story. Give parallel subtasks disjoint `files` sets to prevent file conflicts. A per-subtask worktree can enforce that boundary.
+- Rewrite vague tickets before marking them `ready`. The readiness check rejects “improve”, “support”, “handle”, or “integrate” alone without an observable criterion. It also checks for missing `[A]` directives, missing NFR commands, and blank required slots.
 
 Decomposition discipline:
 
-- One **epic** per coherent business outcome — never one epic per technical layer.
-- One **story** per independently valuable, user-visible behaviour — a vertical,
-  end-to-end slice (INVEST).
-- **Subtasks** are technical units of one story, with disjoint file scope; they
-  are not independently end-to-end valuable but make execution and review
-  tractable.
-- Every AI-assigned ticket carries `canonical_source` (path + revision), `files`,
-  `apis`/`arch` (or `n/a`), test expectations, and the assumption policy.
+- Give each epic one coherent business outcome. Avoid an epic per technical layer.
+- Give each story one independently valuable, user-visible behaviour through all layers.
+- Split a story into technical subtasks with disjoint file scopes for implementation and review.
+- Give each AI-assigned ticket a `canonical_source` path and revision, `files`, test expectations, and the assumption policy. Include `apis` and `arch` or `n/a`.
 
 ## FINAL.md → tracker mapping
 
-`FINAL.md` is canonical for **design**; tickets are canonical for **work state**.
-Two different canonical artifacts, no overlap.
+`FINAL.md` is authoritative for design. Tickets are authoritative for work state.
 
 ```text
 idea 00-prompt problem + non-goals      ->  epic [B] Business + Non-goals
@@ -348,15 +254,13 @@ M subtasks : one per implementation boundary, migration, test suite, or docs tas
 
 ## Generic field schema → tracker mapping (with graceful degradation)
 
-The mirror contract — the minimum-viable fields **every** tracker supports — is:
+Each tracker mirror supports these minimum fields.
 
 ```text
 id, type, title, status, assignee, parent, labels, priority
 ```
 
-Extended fields (`files`, `apis`, `arch`, `nfr`, `dod`, `worktree`,
-`canonical_source`) live in the file and are mirrored **only where the tracker
-allows**. Map the neutral schema to the target tracker at the edge — for example:
+Keep `files`, `apis`, `arch`, `nfr`, `dod`, `worktree`, and `canonical_source` in the file. Mirror each field where the target supports it. The connector maps the neutral fields to the tracker.
 
 ```text
 neutral          ->  typical tracker concept
@@ -373,53 +277,29 @@ dod              ->  checklist (project AC titles, not opaque ids, for tracker U
 files/apis/arch  ->  custom field if supported, else folded into description
 ```
 
-Graceful degradation: if the tracker has no field for `files`/`apis`/`worktree`,
-those are appended to the description (or dropped from the mirror) — but they
-**stay in the canonical file**. A degraded mirror is acceptable; a corrupted
-file is not.
+If the tracker lacks `files`, `apis`, or `worktree`, append those values to its description or omit them from the mirror. Preserve every value in the canonical file.
 
 ## Vendor-neutrality and the opt-in connector
 
-- The core skill **authors text and emits a payload** (the markdown file plus a
-  neutral JSON/YAML representation of the frontmatter). It defines payloads and
-  decision rules first.
-- Actual create/update against a live tracker (MCP, REST, CLI) is an **opt-in
-  connector add-on**. **No authentication or credentials live in the core
-  skill** — the connector is a separate, separately-enabled component.
-- A per-tracker **projection plugin** MAY add native fields (e.g. sprint or cycle
-  fields) to the *mirror* without polluting the canonical file. Tracker-specific
-  features stay below the neutral schema, never inside it.
+This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. File-to-tracker sync and `--pull` require a separate connector.
+
+- This skill defines decision rules and emits a Markdown file with a neutral JSON or YAML representation of its frontmatter.
+- Enable a separate connector to create or update live tracker records through MCP, REST, or CLI. The core skill holds no credentials.
+- A projection plugin may add native fields such as sprint or cycle to the mirror. Keep those fields outside the canonical schema.
 
 ## Relationship to Parley Deck core
 
-This skill stays thin where Parley Deck core is thin. The only seam the core
-protocol needs is a thin note (a separate meta-protocol change, not this skill):
+This add-on defines tracker mirrors. A core protocol change requires a separate §7 idea.
 
-> External trackers are mirrors. A tracker ticket cannot override `FINAL.md`.
-> Requirement changes discovered in a tracker return through a Parley round, an
-> inbox escalation, or a new idea.
+External trackers are mirrors. A tracker ticket cannot override `FINAL.md`. Return requirement changes through a Parley round, an inbox escalation, or a new idea.
 
-This skill carries all the ticketing mechanics: the three-audience template, the
-field schema, the hybrid AC rules, the gap-scan, the DoD model, the FINAL.md
-mapping, the tracker field mapping, and the connector boundary.
+This skill defines the three-audience template, schema, hybrid ACs, readiness scan, and Definition of Done. It also defines the design and tracker mappings and the connector boundary.
 
 ## Pitfalls
 
-- **Tracker becomes a second source of truth.** If comments or status flips drift
-  back into the file un-gated, the canonical model is broken. Keep `--pull`
-  restricted to `mirror-owned` fields; surface any other divergence as a conflict.
-- **Three-audience bloat → everyone skim-reads.** Mitigate with the mandatory
-  `At a glance` block that surfaces outcome-altering constraints, and audience
-  tags for filtered views.
-- **AI fills gaps anyway.** Only enforcement stops this — run the gap-scan inside
-  `claim` and refuse `in-progress` on failure.
-- **Gherkin-for-NFRs theatre.** Forcing perf/security into Gherkin to feel
-  "complete" yields unmeasurable criteria. Keep NFRs as measurable bullets with a
-  `Verify:` command; a Gherkin `Then` with no machine-checkable assertion is a
-  lint warning.
-- **Over-fitting to implementation hints.** Distinguish "allowed / likely files"
-  from "must modify exactly these files" in `[A]`, so a ticket does not suppress
-  a better design.
-- **Lowest-common-denominator genericity.** The right generic layer is a stable
-  neutral schema with per-tracker projections below it — not the absence of
-  structure.
+- Restrict `--pull` to `mirror-owned` fields. Report other differences as conflicts, including changes from comments or status edits.
+- Use `At a glance` for constraints that affect the outcome. Audience tags support filtered views.
+- Run the gap-scan inside `claim`. Refuse `in-progress` on failure.
+- Give performance and security criteria measurable bullets with `Verify:`. A Gherkin `Then` without a machine-checkable assertion produces a lint warning.
+- Distinguish likely or allowed files from required edits in `[A]`. Leave room for a better implementation within scope.
+- Keep the neutral schema stable. Put tracker-specific structure in the projection.

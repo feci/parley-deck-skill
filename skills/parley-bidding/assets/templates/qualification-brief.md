@@ -2,18 +2,18 @@
 
 ## Identity and timing
 
-- [ ] Authoritative origin and submission platform identified separately
-- [ ] Procedure, lot/offer, deadline, timezone, and language evidenced
-- [ ] Current buyer documents and binding updates acquired
+- [ ] Identify the authoritative origin and submission platform separately.
+- [ ] Record evidence for the procedure, lot/offer, deadline, time zone, and language.
+- [ ] Obtain current buyer documents and binding updates.
 
 ## Hard gates
 
-- [ ] Bidder/consortium eligible
-- [ ] Mandatory evidence available by deadline
-- [ ] Declarant and portal authority resolvable
-- [ ] Signature/submission regime feasible
-- [ ] Mandatory delivery, hosting, location, security, and third-party constraints feasible
-- [ ] Delivery capacity and supplier dependencies feasible
+- [ ] Confirm bidder or consortium eligibility.
+- [ ] Check that mandatory evidence will be available by the deadline.
+- [ ] Check that you can establish declarant and portal authority.
+- [ ] Check that you can meet the signature and submission requirements.
+- [ ] Check feasibility against mandatory delivery, hosting, location, security, and third-party constraints.
+- [ ] Check delivery capacity and the feasibility of supplier dependencies.
 
 ## Evidence-cited assessment
 
@@ -32,5 +32,4 @@
 - Decision maker:
 - Date/time:
 - Conditions and closure deadline:
-- First-offer risk acknowledged:
-
+- Acknowledgment of first-offer risk:

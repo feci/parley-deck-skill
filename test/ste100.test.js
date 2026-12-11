@@ -53,3 +53,70 @@ test("the real generic install carries the on-demand STE reference", (t) => {
   assert.equal(fs.readFileSync(path.join(dest, "references", "STE100.md"), "utf8"), summary);
   assert.ok(fs.readFileSync(path.join(dest, "SKILL.md"), "utf8").includes("references/STE100.md"));
 });
+
+const skills = path.join(root, "skills");
+const addons = [
+  ["parley-design", ["interface copy"], ["T0 ARTIFACT", "T1 SOURCE", "T2 RENDERED", "T3 PIXEL"]],
+  ["parley-design-check", ["verdict tokens"], []],
+  ["parley-tracker", ["Given", "When", "Then", "Verify:"], []],
+  ["parley-worktrees", ["allocation fields"], []],
+  ["parley-bidding", ["tender language", "including English answers"], ["P0", "P1", "P2", "P3", "frozen raw SHA-256 manifest"]],
+];
+
+function readSkill(name) {
+  const file = fs.readFileSync(path.join(skills, name, "SKILL.md"), "utf8");
+  const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(file);
+  assert.ok(match, `missing frontmatter in ${name}`);
+  return { frontmatter: match[1], body: match[2].replace(/^ *```[^\n]*\n[\s\S]*?^ *``` *$/gm, "") };
+}
+
+function section(body, heading) {
+  const start = body.indexOf(`\n${heading}\n`);
+  assert.notEqual(start, -1, `missing heading: ${heading}`);
+  return body.slice(start + heading.length + 2).split(/^#{1,3} /m, 1)[0];
+}
+
+test("each add-on specifies its writing standard and resolves the shared summary", () => {
+  const sibling = "../parley-deck/references/STE100.md";
+  for (const [name, exemptions] of addons) {
+    const writing = section(readSkill(name).body, "## Writing standard (ASD-STE100)");
+    for (const token of ["ASD-STE100 Issue 9", "outside a Parley idea", "Appendix B", "ste_output: false",
+      sibling, "skills/parley-deck/references/STE100.md", ...exemptions]) {
+      assert.ok(writing.includes(token), `${name} writing section lacks ${token}`);
+    }
+    assert.equal(fs.readFileSync(path.resolve(skills, name, sibling), "utf8"), summary);
+  }
+});
+
+test("each add-on binds its local Parley verdict to protocol evidence", () => {
+  for (const [name, , tierTerms] of addons) {
+    const { body } = readSkill(name);
+    const verification = name === "parley-worktrees"
+      ? section(body, "## 5. Coordination manifest (the lock layer)").split(/\n\s*\n/).find(p => p.includes("§15"))
+      : section(body, (name === "parley-design" ? "##" : "###") + " Verification integrity (§15)");
+    assert.ok(verification, `missing verification paragraph in ${name}`);
+    for (const token of ["COOPERATION.md", "§15", "PRIMARY", "non-owner", ...tierTerms]) {
+      assert.ok(verification.includes(token), `${name} verification section lacks ${token}`);
+    }
+  }
+});
+
+test("core gives each packaged companion its own load instruction", () => {
+  const instructions = section(readSkill("parley-deck").body, "## Companion Add-Ons (on demand)").split("\n");
+  const skillDirs = fs.readdirSync(skills, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name !== "parley-deck")
+    .filter(entry => fs.existsSync(path.join(skills, entry.name, "SKILL.md")));
+  for (const { name } of skillDirs) {
+    const prefix = "- `" + name + "` ";
+    assert.ok(instructions.some(line => line.startsWith(prefix) && line.slice(prefix.length).trim()),
+      `missing load instruction for ${name}`);
+  }
+});
+
+test("bidding uses a neutral trigger and worktrees uses the package version", () => {
+  const description = readSkill("parley-bidding").frontmatter.match(/^description: (.+(?:\n[ \t]+[^\n]+)*)/m);
+  assert.ok(description, "missing bidding description");
+  assert.match(description[1], /Use when an agent needs to discover or qualify/);
+  assert.doesNotMatch(description[1], /Codex/i);
+  assert.doesNotMatch(readSkill("parley-worktrees").frontmatter, /^version:/m);
+});

@@ -20,51 +20,34 @@ tracker: { provider: generic, external_id: n/a, url: n/a }   # filled after crea
 
 # Author tickets any tracker and any AI implementer can act on
 
-<!-- This is a FILLED, self-passing example. Copy it, then replace every value
-     (id, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, the prose) with your own.
-     `validate` FAILS on any leftover <...> placeholder, so a half-filled copy
-     cannot be marked ready by mistake. -->
+<!-- This complete example passes validation. Copy the file. Replace the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. Validation fails on any remaining <...> placeholder. -->
 
 ## At a glance
 <!-- MANDATORY 2-4 lines, all three audiences. Surface any constraint that materially alters the outcome. -->
-A backlog whose tickets read for business, technical, and AI audiences at once ·
-scope = the epic's child stories and subtasks, no code in the epic itself ·
-done when every child story is done and the epic acceptance criteria pass.
+Business readers, technical readers, and AI agents can use the same tickets.
+The child stories and subtasks contain the implementation work.
+The epic is complete when every child story is done and all epic acceptance criteria pass.
 
 ## [B] Business
-Who benefits: delivery teams and the stakeholders who track their work.
-Why this matters / why now: AI implementers waste effort on under-specified tickets.
-Success indicator: tickets pass readiness validation before any work starts.
+Delivery teams and stakeholders use these tickets to track work. Missing requirements waste implementers' time. Each ticket must pass readiness validation before work starts.
 
 ## [T] Technical
-Systems touched: the tickets/ tree and the chosen tracker mirror.
-Primary constraints: canonical files stay vendor-neutral; the tracker is a mirror.
-Security / privacy constraints: n/a (no credentials in canonical files).
-Performance / reliability constraints: n/a.
-Where the mechanics live: this addon skill — the core protocol gets only a thin seam.
+The work affects the `tickets/` tree and its tracker mirror. Keep canonical files vendor-neutral. Security and privacy are n/a because the files contain no credentials. Performance and reliability are n/a. This add-on defines the ticket rules.
 
 ## [A] Agent directives
-Scope: this epic is a container; build happens in its child stories/subtasks.
-Do: keep child tickets' `files` sets disjoint so they can be built in parallel.
-Do not: implement mechanics in the core protocol — that belongs in the skill.
-Do not: treat a tracker edit as authoritative over the canonical file.
-Assumption policy: if a required behaviour, schema, or interface is missing, stop
-and ask through the configured Parley/tracker channel — never invent it.
+Implement the work in child stories and subtasks. Keep child tickets' `files` sets disjoint for parallel work. Do not implement ticket mechanics in the core protocol. Do not let a tracker edit override the canonical file. If a behaviour, schema, or interface is missing, stop. Ask through the configured Parley or tracker channel.
 
 ## Acceptance criteria
-<!-- AC-N, audience-tagged; Gherkin for behaviour, measurable bullet + Verify: for NFR.
-     Tag at least one AC [B] so the business value is explicit, not implied. -->
-- AC-E1 [B][T] Given every linked story is `done`, When the epic is reviewed, Then
-  each epic acceptance criterion passes its `Verify:` command and the epic is `done`.
+<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B] to state the business value. -->
+- AC-E1 [B][T] Given every linked story is `done`, When reviewers check the epic, Then each epic `Verify:` passes and the epic is `done`.
 - AC-E2 [B][T] Measurable: 100% of ready child tickets pass readiness validation.
   Verify: `node skills/parley-tracker/bin/validate.js --strict --dir tickets`
-- AC-E3 [T][NFR] Measurable: validation of the whole tree completes in one command.
+- AC-E3 [T][NFR] Measurable: one command validates the whole tree.
   Verify: `node skills/parley-tracker/bin/validate.js --strict --dir tickets`
-- AC-E4 [T] Edge/error: a child ticket with a leftover placeholder is rejected, not
-  silently accepted. Verify: `node skills/parley-tracker/bin/validate.js tickets/example/epic.md`
+- AC-E4 [T] Edge/error: validation rejects a child ticket with a remaining placeholder. Verify: `node skills/parley-tracker/bin/validate.js tickets/example/epic.md`
 
 ## Definition of Done / Verification
-<!-- Tick each AC when it passes; record the verifying commit sha. -->
+<!-- Check each AC when it passes. Record its verification commit. -->
 - [ ] AC-E1 (Verify: every child story `done`) — COMMIT-SHA
 - [ ] AC-E2 (Verify: `node skills/parley-tracker/bin/validate.js --strict --dir tickets`) — COMMIT-SHA
 - [ ] AC-E3 (Verify: `node skills/parley-tracker/bin/validate.js --strict --dir tickets`) — COMMIT-SHA
@@ -72,7 +55,7 @@ and ask through the configured Parley/tracker channel — never invent it.
 
 ## Non-goals
 - No tracker credentials or live API calls in the canonical files.
-- No per-technical-layer epics; one epic per business outcome.
+- Use one epic per business outcome. Keep technical layers within that epic.
 
 ## Dependencies / blocks
 - blocks S-001 (the stories cannot be `done` before the epic closes)

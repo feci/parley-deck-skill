@@ -194,17 +194,20 @@ Commands and legacy limits: `references/ROSTER_AND_PROTOCOL.md`.
 
 ## File Ownership Model
 
-The canonical protocol artifact must be created by the agent whose ID appears in the file path or signoff block.
+The named agent writes its file or signoff. Never edit another agent's file or signoff.
 
 - The facilitator may create `00-prompt.md`, empty round/review directories, consensus drafts, `FINAL.md`, and orchestration inbox notes.
-- A participant writes only its own `round-NN/<agent-id>.md` file.
-- A reviewer writes only its own `review/round-NN/<agent-id>.md` file.
-- A signer appends only its own signoff block to `consensus.md` or `review/consensus.md`.
-- No agent edits another agent's file or signoff block.
+- Each participant writes only its own `round-NN/<agent-id>.md`.
+- Each reviewer writes only its own `review/round-NN/<agent-id>.md`.
+- Each signer appends only its own block to `consensus.md` or `review/consensus.md`.
 
-For headless CLI participants, give the agent one exact output path and enough workspace-write permission to create that file. If the CLI cannot write the file, stop and report the blocker instead of silently writing the participant file yourself.
+Give each headless CLI participant one exact output path with workspace-write permission.
+If it cannot write, stop. Report the blocker. Never write its file for it.
 
-A participant may use internal helper mechanisms such as subagents, retrieval, tools, scratchpads, or additional model calls to produce its own artifact. Those helpers are not Parley Deck participants, do not satisfy the non-solo requirement, do not sign off, and do not own protocol files. Participant-spawned helpers MUST NOT create canonical round, review, consensus, or signoff files under a separate helper identity unless that identity is explicitly listed in the idea's `participants:` list. The named participant remains fully accountable for its own file and signoff.
+Participants may use subagents, retrieval, tools, scratchpads, or additional model calls.
+The named participant remains accountable for its file and signoff.
+A helper needs a listed `participants:` ID to own canonical rounds, reviews, consensus, or signoffs under that ID.
+An internal helper has no participant seat, non-solo credit, file ownership, or signoff authority.
 
 ## Escalation To User
 
@@ -254,6 +257,16 @@ Before reporting completion:
 - Summarize transport/CLIs, models/thinking levels, rounds, artifact locations and actual
   consensus/finalization state. Record future-agent orchestration issues in
   `inbox/<facilitator>-to-all_<slug>_<topic>.md`.
+
+## Companion Add-Ons (on demand)
+
+Load by task.
+
+- `parley-design` for design systems, rule changes, and interface audits.
+- `parley-design-check` for design file and conformance checks.
+- `parley-tracker` for canonical epics, stories, and subtasks.
+- `parley-worktrees` for parallel edits and isolated tests.
+- `parley-bidding` for software tenders and bids.
 
 ## References (on demand)
 

@@ -5,11 +5,11 @@
 - Bid ID:
 - Buyer:
 - Title:
-- Discovery source / notice:
-- Authoritative origin / procedure:
-- Submission platform / deployment:
-- Lots / offer:
-- Deadline / timezone:
+- Discovery source and notice:
+- Authoritative origin and procedure:
+- Submission platform and deployment:
+- Lots and offer:
+- Deadline and time zone:
 - Binding period:
 
 ## Source and update register
@@ -27,14 +27,14 @@
 
 ## Bidder and delivery model
 
-- Bidder / consortium:
+- Bidder or consortium:
 - Suppliers:
 - Procurement subcontractors:
 - GDPR subprocessors:
-- Delivery/support/operations locations:
+- Delivery, support, and operations locations:
 - Declarant signatory:
-- Authority basis:
-- Portal operator / click approver:
+- Basis for authority:
+- Portal operator and approver for the click:
 - Commercial approver:
 
 ## Requirements and solution
@@ -43,9 +43,9 @@
 - Architecture:
 - Integrations:
 - Migration:
-- Security/privacy:
-- Delivery/project plan:
-- Support/SLA/exit:
+- Security and privacy:
+- Delivery and project plan:
+- Support, SLA, and exit:
 - Acceptance:
 
 ## Commercial decision
@@ -55,7 +55,7 @@
 - Tax decision:
 - Supplier commitments:
 - Economics approval:
-- Assumptions/dependencies:
+- Assumptions and dependencies:
 - Deviations:
 
 ## Release
@@ -71,11 +71,10 @@
 
 - Portal binding:
 - E5 approval:
-- Staged evidence:
+- Evidence of staging:
 - E6 approval:
-- Final-action result:
+- Result of the final action:
 - Receipt:
-- Submitted-content archive:
+- Archive of submitted content:
 - Proof level:
 - Recovery state:
-

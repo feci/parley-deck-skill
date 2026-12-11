@@ -9,35 +9,35 @@ description: >-
   runtime-agnostic companion add-on to the parley-deck skill: it teaches worktree
   mechanics and a file-based claim discipline, and it never changes canonical artifact
   ownership (FINAL.md and IMPLEMENTATION.md stay authoritative).
-version: 0.1.0
 ---
 
 # parley-worktrees
 
-A narrow, **operational** add-on for the `parley-deck` cooperation protocol. It teaches
-an agent how to **allocate, name, isolate, merge, and clean up isolated git worktrees**
-for Parley sessions and Phase-5 implementers, so that several sessions or implementers
-can work over one repository at the same time without trampling each other.
+Use this add-on with `parley-deck` to allocate, name, isolate, merge, and remove Git worktrees. It supports concurrent Parley sessions and Phase 5 implementers in one repository.
 
-Its highest-value contribution is not "agents can use worktrees" in the abstract. It is
-the exact **branch + worktree + file-set discipline** that turns invisible,
-concurrent-write corruption into ordinary git merge conflicts, and that prevents two
-agents from checking out the same branch, trampling each other's untracked runtime
-state, or merging half-tested parallel work straight to the default branch.
+Give each implementer a branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. Test integrated changes before they reach the default branch.
 
-It does **NOT** change Parley Deck's canonical artifact model. `FINAL.md` and
-`IMPLEMENTATION.md` remain authoritative; external PR/MR surfaces and trackers are
-mirrors. This add-on only adds the worktree discipline the core protocol intentionally
-leaves out. **It does not re-implement `git worktree`** — it adds the claim manifest,
-the file-set-disjointness check, and the lifecycle the runtimes do not provide.
+`FINAL.md` and `IMPLEMENTATION.md` retain authority. Pull requests, merge requests, and trackers mirror them. This add-on supplements `git worktree` with a claim manifest, file-set checks, and allocation through cleanup.
 
-This skill is loaded **alongside** `parley-deck`, never instead of it. Always read the
-live `parley-deck/COOPERATION.md` first and obey the active transport, roster, phase
-rules, and English-only rule.
+Load this skill alongside `parley-deck`. Read the live protocol first. Follow its transport, roster, and phase rules. Apply its writing policy under §6.6 and Appendix B where adopted. The live file is `parley-deck/COOPERATION.md`.
+
+## Writing standard (ASD-STE100)
+
+Use ASD-STE100 Issue 9 for new English prose, including work outside a Parley idea.
+In an idea, follow the live writing policy. Read Appendix B if the deck has adopted it.
+Respect a documented working-language override. Apply any valid `ste_output: false` exception only to its idea.
+
+Outside an idea, read `../parley-deck/references/STE100.md`.
+If absent, use `skills/parley-deck/references/STE100.md` from the same package version.
+Preserve all Appendix B exemptions, including quotations, code, required syntax, and tool output. Apply STE to the surrounding prose.
+
+Preserve commands, branch names, paths, and allocation fields. Apply STE to integration notes.
+
+Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
 
 ## When to use this skill (trigger)
 
-USE worktrees when ANY of these hold:
+Use a worktree if any condition applies.
 
 - Two or more sessions/implementers will modify the same repo concurrently.
 - A Phase-5 implementation needs tests, generated files, dependency installs, or other
@@ -45,44 +45,34 @@ USE worktrees when ANY of these hold:
 - Agents need different environment variables, ports, databases, caches, or branch heads.
 - The work splits cleanly by feature boundary, package, service, or ownership area.
 
-SKIP worktrees when ANY of these hold:
+Skip worktrees if any condition applies.
 
-- An agent only writes one owned protocol artifact (a round file, review, or signoff)
-  and no code.
+- An agent writes one owned round, review, or signoff and changes no code.
 - The change is a trivial same-file edit that must be coordinated sequentially anyway.
 - The base branch is not clean enough to establish a known starting point.
 
-The add-on **REFUSES** (or warns and requires an explicit, recorded override) when two
-concurrent sessions declare **intersecting file sets**. Intersecting file sets are
-exactly the collision worktrees exist to prevent (see §6).
+If two concurrent sessions claim intersecting file sets, refuse or warn and require an explicit recorded override (§6).
 
 ## 1. Model
 
-One base repository, one shared `.git` object store. Each session/implementer gets its
-own working directory, index, `HEAD`, and checked-out branch. Isolation is what
-converts concurrent-write corruption into normal, reviewable merge conflicts.
+Worktrees share one repository and Git object store. Each session has a working directory, index, `HEAD`, and branch. Git can expose competing edits as merge conflicts.
 
 ```bash
 git worktree list
 git rev-parse --git-common-dir   # the shared .git all worktrees point at
 ```
 
-Mechanics to remember:
+Apply these rules.
 
 - Each worktree has its own working tree, index, `HEAD`, and branch.
 - All worktrees share the object database and refs through the common `.git` directory.
-- **One branch CANNOT be checked out in two worktrees at once.** Give every agent a
-  unique branch.
-- Local runtime files (`.env.local`, SQLite files, build output, install dirs) are
-  per-worktree **only if they live inside the working tree**. Anything under shared
-  `.git` is shared.
-- Repository-wide refs such as `refs/stash` are shared; avoid `git stash` and
-  force-push as an inter-agent workflow. Prefer WIP commits on the agent's own branch.
+- Give each agent a unique branch. Git permits only one checkout of a branch at a time.
+- Keep `.env.local`, SQLite files, build output, and installation directories inside each working tree for isolation. Files in the common `.git` directory are shared.
+- Repository refs such as `refs/stash` are shared. Avoid `git stash` and force-push for handoffs. Prefer WIP commits on the agent's branch.
 
 ## 2. Layout and naming (DECISION: sibling dir, NEVER inside `.git/`)
 
-Worktrees live in a **sibling** directory next to the base repo. The root is
-configurable via `$PARLEY_WORKTREES_DIR` (default `../worktrees`).
+Put worktrees in a sibling directory beside the base repository. Set `$PARLEY_WORKTREES_DIR` to override the default `../worktrees`.
 
 ```text
 ../worktrees/<slug>-design                 branch idea/<slug>
@@ -100,20 +90,13 @@ integration/<slug>                staging branch for parallel implementation
 feature/<slug>/<agent-id>         per-implementer feature branch
 ```
 
-> **Do NOT nest worktree checkouts under `.git/worktrees/`.** That path is git's own
-> administrative metadata for worktrees, not a place to check out code. Always use the
-> sibling directory above.
+> Use the sibling directory for checkouts. Git reserves `.git/worktrees/` for administrative metadata. Never put a checkout there.
 
-`<slug>` is the Parley idea slug. `<agent-id>` is the stable participant id from the
-roster (for example `agent-a`, `agent-b`). Never embed a human username, email, or
-absolute home path in a branch or worktree name.
+Use the idea slug for `<slug>`. Use the stable roster ID for `<agent-id>`, for example `agent-a` or `agent-b`. Exclude usernames, email addresses, and absolute home paths from branch and worktree names.
 
 ## 3. Lifecycle command sequences
 
-All sequences are run from the **base repository directory** unless a `cd` is shown.
-Substitute the repo's real remote name (`origin` is assumed below) and its real default
-branch (`main` is assumed below). Replace `<test command>` / `<lint command>` with the
-project's actual checks taken from `FINAL.md` / `IMPLEMENTATION.md`.
+Start in the base repository unless the example shows `cd`. Replace `origin` and `main` with the actual remote and default branch. Use the project checks in `FINAL.md` or `IMPLEMENTATION.md` for `<test command>` and `<lint command>`.
 
 ### 3.1 Preflight
 
@@ -126,9 +109,7 @@ mkdir -p "${PARLEY_WORKTREES_DIR:-../worktrees}"
 
 ### 3.2 Optional round isolation (design rounds)
 
-Provision one isolated round worktree per agent off the design branch. Each agent
-writes only its own owned artifact, commits to its own sub-branch, and the design-branch
-owner later merges the sub-branches into the single design branch:
+For optional round isolation, branch one worktree per agent from the design branch. Each agent writes only its own artifact and commits on its own sub-branch. The design-branch owner merges these branches.
 
 ```bash
 # existing-or-create: adopt the round sub-branch if a concurrent agent already
@@ -153,13 +134,11 @@ git merge --no-ff origin/idea/<slug>/round-01-<agent-id> \
 git push origin idea/<slug>
 ```
 
-> If `idea/<slug>` is already checked out in the base (main) worktree, treat that as the
-> design worktree. Do **not** try to check out the same branch in a second worktree.
+> If the base worktree already has `idea/<slug>`, use it for design. Never check out that branch twice.
 
 ### 3.3 Provision Phase-5 implementer worktrees
 
-Use an **integration branch + one feature branch per implementer**. Never put two
-agents directly on one shared `feature/<slug>` branch.
+Use an integration branch and one feature branch per implementer. Never put two agents directly on the same `feature/<slug>` branch.
 
 ```bash
 # create the integration branch + worktree off the default branch.
@@ -185,12 +164,7 @@ git worktree add "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>" 
        integration/<slug>
 ```
 
-> **Existing-or-create pattern.** Apply this same form
-> (`git worktree add "<path>" <branch> 2>/dev/null || git worktree add -b <branch> "<path>" <base>`)
-> anywhere a worktree is added for a branch another agent or the runtime may have already
-> created — the integration branch, a per-implementer feature branch, and the round
-> sub-branches in §3.2. The first clause checks out an existing branch; the fallback
-> creates it from the base ref.
+> Use `git worktree add "<path>" <branch> 2>/dev/null || git worktree add -b <branch> "<path>" <base>` when a branch may already exist. The first command adopts the existing branch. The fallback creates the branch from the base ref. Use this pattern for integration, implementer, and optional round branches (§3.2).
 
 ### 3.4 Isolate runtime + scope files (per implementer worktree)
 
@@ -210,13 +184,9 @@ git submodule update --init --recursive
 git submodule status --recursive
 ```
 
-Sparse-checkout rule: it is a **guardrail, not authority**. `FINAL.md` and
-`IMPLEMENTATION.md` still define real scope; sparse-checkout only narrows what the agent
-sees and edits.
+Sparse-checkout limits visible files and edits. The scope comes from `FINAL.md` and `IMPLEMENTATION.md`.
 
-Submodule rule: each worktree needs its own submodule checkout state. If submodule
-*branches* are also being edited, give each agent a branch inside the submodule too. Do
-not let two agents share a detached submodule worktree for writes.
+Each worktree needs its own submodule checkout state. Give each agent its own submodule branch if it edits that branch. Never share a detached submodule worktree for writes.
 
 ### 3.5 Implement (per implementer worktree)
 
@@ -231,8 +201,7 @@ git push -u origin feature/<slug>/<agent-id>
 
 ### 3.6 Integrate (staging -> test -> default branch)
 
-The integration-branch owner merges each implementer branch **sequentially**, then runs
-the project's checks before anything reaches the default branch:
+The integration owner merges implementer branches one at a time. Run the project checks before merging to the default branch.
 
 ```bash
 cd "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration"
@@ -249,17 +218,13 @@ git log --oneline --decorate --max-count=12
 <lint command>
 ```
 
-Record each merge in the `## Integration log` (see §5). If the active Parley transport
-is PR/MR-based, the merge to the default branch is normally a **PR/MR from**
-`integration/<slug>`, not a local fast-forward. PR/MR commands are an optional **mirror**
-of this workflow, not its core; the canonical record stays in the Parley Deck files. If
-a host CLI is available, open the PR/MR with it (`base = main`, `head = integration/<slug>`,
-body pointing at `parley-deck/ideas/<slug>/IMPLEMENTATION.md`); otherwise open it in the
-host UI.
+Record each merge in `## Integration log` (§5). For PR/MR transport, normally open a request from `integration/<slug>` to the default branch. Keep the canonical record in the Parley files. The PR/MR commands are optional. Use the host CLI if available, otherwise use the host UI. Set the base to the default branch, for example `main`.
+
+Set the head to `integration/<slug>`. Link `parley-deck/ideas/<slug>/IMPLEMENTATION.md` in the body.
 
 ### 3.7 Required `.gitignore`
 
-Per-worktree runtime state must never be committed:
+Never commit per-worktree runtime state.
 
 ```gitignore
 .env.local
@@ -272,7 +237,7 @@ Per-worktree runtime state must never be committed:
 
 ### 3.8 Cleanup
 
-Confirm each worktree is clean (or intentionally preserved) before removing it:
+Check each worktree before removal. Confirm that it is clean or that you deliberately preserved its work.
 
 ```bash
 git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>" status --short
@@ -288,21 +253,9 @@ git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
 git push origin --delete feature/<slug>/<agent-id>   # delete the merged remote branch
 ```
 
-> **Branch-delete safety (`-d` vs `-D`).** `git branch -d` only succeeds when the branch
-> is merged into the **currently checked-out** branch. The implementer branch was merged
-> into `integration/<slug>` (§3.6), not into whatever branch the base repo's HEAD points
-> at, so running `-d` from the base repo typically fails with "not fully merged". Two safe
-> ways to delete it:
->
-> - **Preferred — delete from the integration worktree** (shown above): run `-d` with
->   `git -C <integration-worktree>` (or `cd` into it) where `integration/<slug>` is checked
->   out, so `-d`'s merged-into-HEAD check passes honestly.
-> - **`-D` only after the remote is verified merged** — if you must delete from elsewhere,
->   first confirm the work is safe (the feature branch is pushed and merged into
->   `integration/<slug>`, and integration has reached the default branch / its PR/MR is
->   merged), then use `git branch -D feature/<slug>/<agent-id>`. `-D` skips the merge check,
->   so only use it once that merge is verified — otherwise it can silently drop unmerged
->   commits.
+> **Branch deletion.** Use `git branch -d` from the integration worktree after the merge. Git checks for a merge into the branch checked out there. The base repository's HEAD may differ and produce "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
+
+> If you must delete from elsewhere, verify that the feature branch was pushed and merged into `integration/<slug>`. Confirm that integration reached the default branch or that its PR/MR merged. Only then use `git branch -D feature/<slug>/<agent-id>`. Forced deletion skips the merge check and can drop unmerged commits.
 
 ### 3.9 Prune & repair
 
@@ -314,32 +267,19 @@ git worktree repair    # fix bookkeeping if a worktree dir was MOVED (not delete
 
 ## 4. Decision rules
 
-USE worktrees when (any): two or more sessions/implementers touch the repo
-concurrently; Phase-5 needs tests/installs/generated files/local state; agents need
-different env/ports/DB/caches/branch heads; work splits cleanly by feature, package,
-service, or ownership boundary.
+Use worktrees for concurrent sessions or clean feature, package, service, or ownership boundaries. Also use them for Phase 5 tests, installations, generated files, or other local state. Agents may need different environments, ports, databases, caches, or branch heads.
 
-SKIP worktrees when (any): an agent only writes one owned protocol artifact (no code);
-the change is a trivial sequential same-file edit; the base branch is not clean.
+Skip worktrees for a single owned protocol file without code or a trivial sequential edit to one file. Skip them if the base is unclean.
 
-**Refuse / warn rule (the central safety property):** refuse, or warn and require an
-explicit recorded override, before starting two concurrent sessions whose **file sets
-intersect**. On intersection, either split the work so boundaries are disjoint, or
-serialize those edits through the integration-branch owner (see §6).
+For intersecting claims, refuse or warn and require an explicit recorded override. Split the boundaries or serialize the overlapping edits through the integration owner (§6).
 
-Design-round note: for design rounds, worktrees are useful but **not mandatory** — a
-single owned protocol artifact can use ordinary branch discipline. Phase-5
-implementation should **strongly prefer** worktrees whenever parallel work is real.
+Design rounds can use ordinary branches for single owned artifacts. Strongly prefer worktrees for concurrent Phase 5 implementation.
 
-Integration-branch note: the default is to prescribe `integration/<slug>` and merge
-implementer branches into it. A repo MAY map this onto its existing branch convention;
-if it does, record the mapping in `IMPLEMENTATION.md` so every agent sees the same base.
+By default, merge feature branches into `integration/<slug>`. A repository may use its own branch convention. Record that mapping in `IMPLEMENTATION.md` so all agents use the same base.
 
 ## 5. Coordination manifest (the lock layer)
 
-Do **NOT** invent a new claim document — Parley already has `IMPLEMENTATION.md`. The
-worktree allocation table **is** the lock manifest. Add this compact section to the
-idea's `IMPLEMENTATION.md`:
+Add the allocation table to the idea's `IMPLEMENTATION.md`. Use it as the lock manifest. Keep claims in that record.
 
 ```markdown
 ## Worktree allocation
@@ -357,58 +297,41 @@ Integration worktree: ../worktrees/<slug>-integration
 - <date> <agent-id>: merged feature/<slug>/<agent-id> at <sha>; checks: <command / result>.
 ```
 
-`Status` values: `open` -> `claimed` -> `in-progress` -> `review` (merged to
-integration) -> `done` (worktree removed / pruned). A `paused` status is allowed when an
-agent must stop mid-build but keep its worktree alive (it holds the claim without
-consuming active build resources).
+For a Parley verdict on a merge check, apply live `COOPERATION.md` §15.
+Use the integration log to locate the merge commit and its check.
+Only a non-owner may give the verdict in its own record.
+For `PRIMARY`, quote your check command, its inputs at that commit, and the relevant output.
+You can also quote the relevant passage of an authoritative record with its stable locator.
+
+A row moves from `open` to `claimed`, `in-progress`, `review`, then `done`. Use `review` after the integration merge and `done` after removal or pruning. Use `paused` to retain the claim and worktree during a build interruption without active build resources.
 
 Claim rule:
 
-- An agent claims by editing **only its own row, or an `open` row** — never another
-  agent's `claimed`/`in-progress` row.
-- A claim MUST name the **branch**, the **worktree path**, and the **boundary** (file set).
-- If two agents need the same files, **split the boundaries before implementation
-  starts** so they are disjoint, or **serialize** those edits through the
-  integration-branch owner.
-- Conflicts are detected by git on the shared `IMPLEMENTATION.md`: the losing writer
-  re-reads, picks an unclaimed boundary, and retries.
+- Claim your own row or an `open` row. Leave another agent's `claimed` or `in-progress` row alone.
+- Name the branch, worktree path, and file boundary in the claim.
+- Before implementation, split shared files into disjoint boundaries or serialize the edits through the integration owner.
+- Git reports competing edits in `IMPLEMENTATION.md`. After a conflict, read the current file, select an unclaimed boundary, and retry.
 
-When the companion `parley-tracker` add-on is in use, each subtask ticket carries a
-`worktree: { path, branch, base }` field; claiming the ticket (a frontmatter
-`status`/`assignee`/`worktree` edit) is the same act as claiming a row here, expressed
-at the ticket layer. The set of subtask files plays the role of the lock manifest. No
-separate claim server is needed in either layer.
+With `parley-tracker`, use the subtask's `worktree: { path, branch, base }` field. The `status`, `assignee`, and `worktree` edit records the equivalent claim in the ticket. The subtask files serve as the lock manifest. Neither form needs a claim server.
 
 ## 6. File-set disjointness rule
 
-This is the property the whole skill exists to protect:
+File sets determine which work can run concurrently.
 
-> **Two boundaries that share no files can run in separate worktrees with zero merge
-> conflict, by construction. Two boundaries whose file sets intersect cannot.**
+> Separate worktrees with disjoint file sets have no file merge conflicts. Intersecting sets can conflict.
 
-Therefore:
+Apply the boundary rules below.
 
-- Every claimed boundary in the manifest (§5) is defined by a **file set** (paths or
-  globs).
-- Before provisioning a second concurrent worktree, **compute the intersection** of its
-  boundary with every already-claimed boundary. If the intersection is non-empty, the
-  skill **refuses** (or warns and requires an explicit, recorded override) — see §4.
-- The fix is always one of: (a) re-split the work so boundaries become disjoint, or
-  (b) serialize the overlapping edits through the integration-branch owner so they
-  happen on one branch in sequence.
-- Boundary decomposition should follow **vertical slices that map to disjoint file
-  sets**. This is the seam shared with `parley-tracker`: the ticket's `files` field
-  defines the boundary, and the worktree enforces the isolation.
+- Define each claimed boundary in the §5 manifest with paths or globs.
+- Before provisioning a concurrent worktree, compare its file set with every claimed boundary. For any intersection, refuse or warn and require an explicit recorded override (§4).
+- Split the file sets again or serialize the overlap on one branch through the integration owner.
+- Prefer vertical slices with disjoint file sets. With `parley-tracker`, the ticket's `files` field defines the boundary. The worktree isolates it.
 
-Sparse-checkout and submodule scoping (§3.4) **constrain** what an agent sees, but they
-do **not** redefine canonical scope and do **not** by themselves guarantee disjointness
-— the manifest does.
+Sparse-checkout and submodule scopes limit visibility. They cannot establish disjointness or change the canonical scope. Check ownership in the manifest.
 
 ### 6.1 Intersection helper (do not hand-roll the check)
 
-Expand each boundary's `files` globs against the real tree, then report any path that
-two boundaries both claim. Run this before provisioning a second concurrent worktree; a
-non-empty report is the refuse/warn trigger above.
+Expand each boundary's `files` globs against the tree. Report every common path before provisioning a second concurrent worktree. A non-empty report triggers the refusal or warning.
 
 ```bash
 # Usage: ./overlap.sh "<globs for boundary A>" "<globs for boundary B>"
@@ -440,74 +363,42 @@ if shared:
 print("disjoint")
 ```
 
-Both forms compare the two boundaries' `files` glob lists and report the intersection.
-A non-empty intersection means the work is split wrong: re-split into disjoint boundaries
-or serialize the overlap through the integration-branch owner (see §4).
+Both helpers compare two `files` glob lists. For any intersection, split the boundaries or serialize the edits through the integration owner (§4).
 
 ## 7. Runtime detect-and-adopt
 
-Some runtimes (for example agent IDEs / CLIs that ship their own worktree feature)
-**already create a worktree** for a branch. In that case:
+Agent IDEs and CLIs may create a worktree for the branch. In that case, use these steps.
 
-- **Detect** the existing worktree (`git worktree list`) and **adopt** it — record its
-  path and branch in the `IMPLEMENTATION.md` allocation row (or the ticket's `worktree`
-  field). Do **not** create a second worktree for the same branch.
-- This skill then adds the layer the runtime does not provide: the **claim**, the
-  **file-set-disjointness** check, and the **lifecycle/cleanup** discipline.
-- It does **not** re-implement `git worktree`, and it does not fight the runtime's own
-  worktree management.
+- Run `git worktree list` to find the runtime's worktree. Adopt it. Record its path and branch in the allocation row or ticket's `worktree` field. Never create a second worktree for that branch.
+- Apply the claim, disjointness check, lifecycle, and cleanup rules.
+- Keep Git and the runtime responsible for their worktree mechanics.
 
-If the runtime created the worktree at a path this skill would not have chosen, adopt
-the actual path verbatim in the manifest rather than relocating it.
+Record the actual runtime path verbatim, even when it differs from the preferred layout. Leave the worktree there.
 
 ## 8. Pitfalls
 
-- **Same-branch double-checkout** — git refuses to check out one branch in two
-  worktrees; give every agent a unique branch (`feature/<slug>/<agent-id>`).
-- **Untracked env not carried** — a new worktree does not copy `.env.local` / SQLite /
-  caches; copy the repo's templates and apply per-worktree overrides (§3.4).
-- **Stale worktree after a manual `rm -rf`** — deleting a worktree dir by hand leaves
-  metadata behind and can make a branch undeletable; run `git worktree prune`.
-- **Moved worktree dir** — if a worktree directory was *moved* (not deleted), run
-  `git worktree repair`.
-- **Shared refs** — `refs/stash`, branch deletion, and force-push affect more than one
-  worktree; avoid `git stash` and force-push as inter-agent workflow; use WIP commits on
-  the agent's own branch and coordinate any force-push.
-- **Submodules** — submodule checkout state is per-worktree; run
-  `git submodule update --init --recursive` in each worktree.
-- **IDE dual-index** — an editor may index both the base repo and `../worktrees/`,
-  doubling results and CPU; add the worktrees root to the editor's exclude/ignore
-  settings.
-- **Dependency lock files** (`go.sum`, `package-lock.json`, and similar) regenerate on
-  install and routinely conflict on the integration branch — **serialize dependency
-  changes**, or regenerate the lock file once on the integration branch after merging.
-- **Per-worktree env drift** — divergent ports/DB names/caches cause false test failures
-  or false passes; record per-worktree ports/DBs/caches/test temp dirs in
-  `IMPLEMENTATION.md` whenever they differ.
-- **False isolation from sparse-checkout/submodules** — they limit files but do not
-  change canonical scope; the manifest, not the checkout, is the source of truth for who
-  owns what.
+- Git refuses a second checkout of the same branch. Give each agent a unique `feature/<slug>/<agent-id>`.
+- New worktrees lack untracked `.env.local`, SQLite files, and caches. Copy the repository templates and apply worktree-specific overrides (§3.4).
+- Manual directory deletion with `rm -rf` can leave metadata that prevents branch removal. Run `git worktree prune`. Launch-budget configuration can report `historical worktree is unavailable` for a missing directory that Git still lists.
+- If a directory moved, run `git worktree repair`.
+- `refs/stash`, branch deletion, and force-push affect other worktrees. Avoid `git stash` and force-push for handoffs. Use WIP commits on the agent's branch. Coordinate any force-push.
+- Initialize submodules in each worktree with `git submodule update --init --recursive`.
+- An IDE can index both the base repository and `../worktrees/`, duplicating results and CPU work. Exclude the worktrees root in the editor.
+- Installs can regenerate `go.sum`, `package-lock.json`, and similar lock files. Serialize dependency changes or regenerate the lock file once on integration after the merges.
+- Different ports, database names, and caches can cause false test results. Record different ports, databases, caches, and test temporary directories in `IMPLEMENTATION.md`.
+- Sparse-checkout and submodules limit visible files. Use the manifest for canonical ownership.
 
-## 9. The thin parley-deck core seam (documented, NOT edited here)
+## 9. Relationship to Parley Deck core
 
-This skill carries **all** the mechanics; the `parley-deck` core protocol carries only a
-thin, declarative seam. **Do not edit the core protocol from this add-on.** The seam
-below documents what the core says (or should say) so this skill stays aligned with it;
-changing the core is a separate, meta-protocol-change idea.
+This add-on defines worktree allocation and integration. Keep canonical ownership in Parley Deck. Never edit the core protocol from this add-on. A core change requires a separate protocol-change idea.
 
-The core (a §6 conflict-avoidance / Phase-5 note) states only:
+Apply these local rules.
 
-- Parallel implementers **MAY** be isolated in git worktrees.
-- Coordination uses the shared `IMPLEMENTATION.md` lock manifest (the worktree
-  allocation table); merge via an **integration branch**.
-- Worktree use **never changes canonical artifact ownership**: `FINAL.md` and
-  `IMPLEMENTATION.md` remain authoritative, and external PR/MR and tracker surfaces are
-  **mirrors**.
+- Parallel implementers may use Git worktrees.
+- Coordinate in the shared `IMPLEMENTATION.md` allocation table. Merge through an integration branch.
+- Keep `FINAL.md` and `IMPLEMENTATION.md` authoritative. External PR/MR and tracker records are mirrors.
 
-Everything operational — the commands, naming, integration pattern, sparse-checkout and
-submodule handling, env isolation, claim/disjointness rules, and troubleshooting — lives
-**here**, in `parley-worktrees`, not in the core. This keeps the core thin and the
-mechanics independently versioned.
+This add-on defines commands, naming, integration, sparse-checkout, submodules, environment isolation, claims, file sets, and troubleshooting. These mechanics have their own version history.
 
 ## Quick reference
 

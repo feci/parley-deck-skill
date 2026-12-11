@@ -5,78 +5,70 @@ description: "Produce a design system with several independent participants and 
 
 # parley-design
 
-An opt-in Parley Deck add-on for **collaborative design-system work**: diverging on
-directions, critiquing them, choosing one whole, binding it as a contract, applying it, and
-auditing what shipped against what was ratified. It is doctrine plus a protocol (`PDS/1.0`,
-in `references/PDS.md`) — markdown only, no runtime, no network, no framework.
+Use this optional add-on to propose directions, critique them, and choose one whole direction. Record the contract, apply it, and audit the result. The PDS/1.0 doctrine in `references/PDS.md` needs only Markdown. It needs no runtime, network, or framework.
 
-Load it **alongside** `parley-deck`, never instead of it. `parley-deck/COOPERATION.md` owns
-phases, ownership, quorum and terminal states; this add-on is a **profile** over those
-phases, adding design artifacts and gates that attach to existing transitions and
-introducing **no second phase cursor**.
+Load this skill with `parley-deck`. Live `parley-deck/COOPERATION.md` owns phases, file ownership, quorum, and terminal states. Design artifacts and gates use existing transitions and one phase cursor.
+
+## Writing standard (ASD-STE100)
+
+Use ASD-STE100 Issue 9 for new English prose, including work outside a Parley idea.
+In an idea, follow the live writing policy. Read Appendix B if the deck has adopted it.
+Respect a documented working-language override. Apply any valid `ste_output: false` exception only to its idea.
+
+Outside an idea, read `../parley-deck/references/STE100.md`.
+If absent, use `skills/parley-deck/references/STE100.md` from the same package version.
+Preserve all Appendix B exemptions, including quotations, code, required syntax, and tool output. Apply STE to the surrounding prose.
+
+Use the product brief's language and voice for interface copy. Apply STE to the design rationale and findings.
+
+Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
 
 ## When to use this skill
 
-Run the full ritual when any of these hold:
+Use the full process in any of these cases:
 
-- The work creates a new visual world — greenfield, or no ratified design system exists.
-- The work changes a ratified rule, foundation, or token family.
-- An existing interface must be audited against a contract rather than against opinion.
+- The project needs a new visual direction or lacks a ratified system.
+- The change affects a ratified rule, foundation, or token family.
+- An existing interface needs an audit against a contract.
 
-Run the **fast path** (invariants plus the checker, one agent) when all of these hold: a
-ratified system exists, the change touches one surface inside it, and it introduces no new
-token family, foundation, or visual direction. Greenfield work can never use the fast path.
+On the fast path, one agent applies the invariants and runs the checker. Use it only for one surface in a ratified system. The change must introduce no token family, foundation, or visual direction. Greenfield work requires the full process.
 
-**The fast path is not a Parley Deck run.** `COOPERATION.md` §1 makes multi-agent execution
-mandatory, so one agent alone never satisfies it: a fast-path run claims no Parley
-verification and no level above L1 (PDS §4 rule 8).
+Section 1 of `COOPERATION.md` requires multiple agents for Parley. The fast path claims no Parley verification and at most L1 (PDS §4 rule 8).
 
 ## When NOT to use this skill
 
-- **Not for a component inside an already ratified system** that introduces nothing new.
-  That is the fast path; the full ritual there is pure cost.
-- **Not as a taste oracle.** It emits no score, no ranking, no "which is prettier". The
-  Decider is a human by default and receives a findings ledger, not a verdict.
-- **Not as a theme catalogue.** It ships invariants, never a house look. A request for "a
-  good default aesthetic" is one this skill refuses on purpose — a look guessable from the
-  category is the failure mode it exists to prevent.
-- **Not a Phase-5 owner.** It does not own implementation code, and it never edits the
-  core protocol.
+- Use the fast path for a component that adds nothing new inside a ratified system.
+- Give the Decider a findings ledger. A human normally decides. Do not rank, score, or judge aesthetic preference.
+- Apply invariants. Refuse requests for a default aesthetic. A predictable category theme defeats the purpose.
+- Phase 5 implementation code has its own owner. Never edit the core protocol here.
 
 ## Invariants — hold these before editing anything
 
-**The honesty rule.** Never invent a metric, benchmark, testimonial, customer logo,
-rating, award, or person. A labelled hole ("no benchmark measured yet") is honest; a
-plausible fabricated number is not a style choice, it is a `quality` violation.
+**The honesty rule.** Never invent a metric, benchmark, testimonial, customer logo, rating, award, or person. Label missing evidence ("no benchmark measured yet"). Fabrication violates `quality`.
 
-**Interaction-state completeness.** Every interactive element declares rest, focus,
-pressed and disabled, plus hover wherever the target has a pointer. Every element that
-waits declares loading, empty and error. A state you did not design is a state that ships
-broken, and reviewers cannot see what was never drawn.
+**Interaction-state completeness.** Declare rest, focus, pressed, and disabled for each interactive element. Add hover for pointer targets. Declare loading, empty, and error states for each element that waits. Reviewers need each state before shipment.
 
-**The contrast floor.** Text and meaningful non-text indicators meet WCAG 2.2: 4.5:1 for
-body text, 3:1 for large text and for non-text indicators. This floor is **system-blind** —
-widening the ratified ramp does not satisfy it, because an implementer will otherwise
-legalise its own output by editing the system.
+**The contrast floor.** WCAG 2.2 requires 4.5:1 for body text and 3:1 for large text and meaningful non-text indicators. This floor is system-blind. Changing the ratified ramp cannot excuse low contrast.
 
-**The effect budget.** Count the decorative devices on one surface: gradient fills,
-shadows, glows, blurs, textures, idle animation. The budget is three per surface and one
-per element. Anything above budget MUST be named and motivated in the direction's
-Signature. Motion ships with a reduced-motion path or it does not ship.
+**The effect budget.** Count gradient fills, shadows, glows, blurs, textures, and idle animation. Allow three per surface and one per element. Name and justify each excess in the direction's Signature. Ship motion only with a reduced-motion path.
 
-**The precedence chain** (top wins, binding): `quality` rules > the ratified design
-system > the brief > parity with existing code > model habit. The top two are **not**
-bypassable by "preserve structural parity", "mirror this reference", or "match the prior
-build". An instruction to match something is an instruction about the lower rungs only.
+**The precedence chain.** Apply this order: `quality` rules > ratified design system > brief > parity with existing code > model habit. "preserve structural parity", "mirror this reference", and "match the prior build" apply only below the first two levels.
 
-Durable per-deck decisions are written as **Named Rules** — `**The <Name> Rule.**` plus
-one forceful sentence — because a named rule can be cited, contested and violated by name.
+Record each durable deck decision as a **Named Rule**. Use `**The <Name> Rule.**` and one forceful sentence. Cite or contest the rule and report violations by name.
+
+## Verification integrity (§15)
+
+Locate the design record (`T0 ARTIFACT`) or parsed source (`T1 SOURCE`).
+For higher tiers, locate the computed state (`T2 RENDERED`) or raster evidence (`T3 PIXEL`).
+Below the rule's minimum tier, record `UNJUDGEABLE` with the reason.
+For a Parley verdict, apply live `COOPERATION.md` §15 separately.
+Only a non-owner may give that verdict.
+
+For `PRIMARY`, quote the relevant authoritative passage with its stable locator. For your own check, quote the command, inputs, and relevant output.
 
 ## Dispatcher — fixed read sets
 
-Read exactly the set for the phase you are in, so every participant loads identical bytes.
-Do not read the rest. `WEB` means `references/WEB-ANNEX.md`, and it is added only when the
-target profile is web.
+Read only the set for your phase. Each participant reads identical bytes. Add WEB (`references/WEB-ANNEX.md`) only for a web target.
 
 | Phase (Parley home) | Read |
 |---|---|
@@ -91,16 +83,10 @@ target profile is web.
 | SYSTEM (after Phase 8) | PDS §2 §5 §10 §11 |
 | Fast path (outside Parley, §4 rule 8) | SKILL.md + RULES.md `class: quality` + `class: system` + WEB |
 
-`references/RULES.md` is the single source of truth for rules: one `pds-rule` YAML fence
-per rule, with its rationale, counterexample and remedy in the same file. There is no
-generated copy of it anywhere, including inside the checker.
+Use `references/RULES.md` as the sole registry. Each `pds-rule` YAML fence has a rationale, counterexample, and remedy in that file. No tool, including the checker, carries a generated copy.
 
 ## Enforcement is optional, and the doctrine is complete without it
 
-The companion `parley-design-check` add-on mechanises the checkable part: it reads the same
-`RULES.md`, runs detectors against files on disk, and emits `rule-id — violation — remedy`.
+The optional `parley-design-check` reads that registry. Its detectors check files on disk and report `rule-id — violation — remedy`.
 
-**Every rule here applies with no checker installed.** Participants read the same registry
-records and write the same three-part findings by hand; the checker only makes a subset of
-them cheaper and diffable. What it cannot decide it reports `UNJUDGEABLE` rather than
-passing, and with no registry it refuses rule checks instead of guessing from a bundled copy.
+All rules apply without the checker. Read the registry and write the same three-part findings by hand. The checker automates a subset and produces comparable reports. It reports `UNJUDGEABLE` for undecidable rules. It refuses rule checks without the registry.
