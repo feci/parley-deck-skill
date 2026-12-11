@@ -33,8 +33,6 @@ Preserve all Appendix B exemptions, including quotations, code, required syntax,
 
 Use the tender language for buyer-facing text. The STE rule exempts all buyer-facing bid text, including English answers. Preserve official forms, legal clauses, tender quotations, and portal text. Apply STE to English working notes and Parley reviews.
 
-Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
-
 ## Start every engagement
 
 1. Locate the bid workspace. To create it or fill gaps, use `scripts/init_bid_workspace.py`. A repeat run preserves protected files and rejects a bid-ID mismatch.
@@ -53,7 +51,7 @@ Outside an idea, follow explicit written user instructions for the task. At kick
 
 ## Lifecycle
 
-Use the canonical states and transitions in [evidence-and-state.md](references/evidence-and-state.md).
+Use only the canonical states and transitions in [evidence-and-state.md](references/evidence-and-state.md).
 
 ```text
 candidate → triaged → qualified → acquired → inventoried → reconciled
@@ -97,7 +95,7 @@ Record each requirement separately in `assets/templates/requirements-register.cs
 
 Use `assets/templates/qualification-brief.md`, `bid-book.md`, and `pricing-worksheet.csv`. Keep items with unknown applicability active until you resolve them.
 
-For material bids, follow [parley-integration.md](references/parley-integration.md). Review agents analyze artifacts only. They never operate the portal.
+For material bids, follow [parley-integration.md](references/parley-integration.md). Parley agents analyze artifacts only. They must never operate the portal.
 
 If the buyer does not guarantee negotiation, treat the first offer as directly acceptable. Never rely on later negotiation to resolve price, scope, evidence, authority, contract, security, or delivery risk.
 
@@ -131,8 +129,8 @@ If the buyer does not guarantee negotiation, treat the first offer as directly a
      --adapter <platform-adapter.json>
    ```
 
-7. Bind the reconciled account, bidder, target, authority roles, declarations, deterministic price digest, signature regime, deadline, and first-offer decision. Obtain E2 approval from the named commercial approver before the freeze. Bind approval to the exact manifest and release ID.
-8. A material change makes the freeze stale and reopens affected workstreams. This includes files, price, authority, suppliers, assumptions, delivery model, deadline, and binding documents. Close each affected workstream through `bid_state.py close-workstream` with named-owner evidence. An open workstream blocks a new freeze.
+7. Bind the reconciled account, bidder, target, authority roles, declarations, deterministic price digest, signature regime, deadline, and first-offer decision. Freeze only with E2 approval from the named commercial approver. Bind that approval to the exact manifest and release ID.
+8. A material change makes the freeze stale and reopens affected workstreams. This includes files, price, authority, suppliers, assumptions, delivery model, deadline, and binding documents. Close each workstream only through `bid_state.py close-workstream` with named-owner evidence. An open workstream blocks a new freeze.
 9. Never reuse a release ID for different bytes, bindings, or adapter maturity. The append-only history enforces release identity.
 
 ## Bind, stage, submit, and verify

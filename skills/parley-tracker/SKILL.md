@@ -21,7 +21,7 @@ This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. Fi
 - On `--pull`, copy only fields listed in `mirror-owned` from the tracker into the file. The default is `[status, assignee]`. Report other differences as conflicts.
 - If the tracker lacks a field, omit it from the mirror. Keep its value in the canonical file.
 
-A tracker comment, status change, or acceptance edit cannot silently change a requirement. Return requirement changes to Parley through a round, an inbox escalation, or an `IMPLEMENTATION.md` update. See “Relationship to Parley Deck core.”
+A tracker comment, status change, or acceptance edit cannot silently change a requirement. Return requirement changes to Parley through a round, an inbox escalation, or an `IMPLEMENTATION.md` update. See [Relationship to Parley Deck core](#relationship-to-parley-deck-core).
 
 ## Writing standard (ASD-STE100)
 
@@ -34,8 +34,6 @@ If absent, use `skills/parley-deck/references/STE100.md` from the same package v
 Preserve all Appendix B exemptions, including quotations, code, required syntax, and tool output. Apply STE to the surrounding prose.
 
 Preserve ticket IDs, audience tags, `[NFR]`, required headings, and the `n/a (reason)` syntax. Keep Gherkin keywords (`Given`, `When`, `Then`) and `Verify:` commands exact. Apply STE to the clauses and ticket prose.
-
-Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
 
 ## When to use this skill
 
@@ -76,7 +74,9 @@ skills/parley-tracker/bin/validate.js       # readiness gap-scan / lint
 skills/parley-tracker/bin/claim.js          # gap-scan-gated claim
 ```
 
-Each template passes validation with exit 0. Copy the template for the ticket type. Replace the ID, title, prose, and `SLUG`, `REVISION`, `AGENT-ID`, and `COMMIT-SHA` markers. Keep each required slot. Use `n/a (reason)` where applicable. Validation fails on an unreplaced `<...>` placeholder.
+Each template passes validation with exit 0. Copy the template for the ticket type. Replace every example value. This includes the ID, title, prose, and `SLUG`, `REVISION`, `AGENT-ID`, and `COMMIT-SHA` markers.
+
+Keep each required slot. Use `n/a (reason)` where applicable. An unreplaced `<...>` placeholder fails validation and blocks readiness.
 
 ## One file, three audiences
 
@@ -118,7 +118,7 @@ tracker: { provider: generic, external_id: <filled-after-create>, url: <filled-a
 Rules:
 
 - Keep `id` immutable. Never reuse it, even after `dropped`.
-- Include all template fields required by `validate`. Identity and state fields are `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, and `labels`. Scope and evidence fields are `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and `canonical_source`. Supply values or an explicit `n/a (reason)` where allowed. A story or subtask needs a populated `canonical_source`.
+- Include all template fields required by `validate`. Identity and state fields are `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, and `labels`. Scope and evidence fields are `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and `canonical_source`. Supply values or an explicit `n/a (reason)` where allowed. Never omit a required slot silently. A story or subtask needs a populated `canonical_source`.
 - Use only schema fields in the canonical file. Put tracker-specific fields in an optional projection plugin.
 - `parent` must resolve to an existing ticket file (or `n/a` for an epic).
 
@@ -151,9 +151,9 @@ Required categories for any story or subtask:
 
 - At least one **happy-path** behavioural AC.
 - At least one **edge / error / offline** AC — or an explicit `n/a (reason)`.
-- Give explicit measurable NFRs with `Verify:` when the item affects performance, security, or availability.
+- If the item affects performance, security, or availability, include a measurable NFR bullet with `Verify:`. Never leave a required NFR implicit.
 
-Review the audience tags. Only `[T]` criteria can indicate missing business value. No `[A]` criteria can indicate missing instructions for the agent.
+Review the audience tags. A story with only `[T]` criteria can lack stated business value. A story without `[A]` criteria can lack agent instructions.
 
 The templates contain complete examples.
 
@@ -190,9 +190,9 @@ Both commands run on modern Node without dependencies. Use `node bin/validate.js
 
 ## Definition of Done = AC-id checklist
 
-The `dod` field lists the AC IDs that must pass. Use a checklist of those IDs for each ticket type.
+The `dod` field lists the AC IDs that must pass. Use a checklist of AC IDs for each ticket type. Never use prose for the checklist entries.
 
-- **Epic.** All child stories must be `done`. All epic ACs must pass `Verify:`. Check the diff for commits outside the stated scope.
+- **Epic.** All child stories must be `done`. All epic ACs must pass `Verify:`. The epic cannot be complete if its diff contains a commit outside the stated scope.
 - **Story.** All ACs must pass `Verify:` and `validate` must exit 0. Release the claim with `status: review`. All linked subtasks must be `done`.
 - **Subtask.** All ACs must pass `Verify:` and `validate` must exit 0. Tests must pass on the integration branch. Check each `dod` box with its commit reference.
 
@@ -206,7 +206,7 @@ Add `## Definition of Done / Verification` to every ticket body. Give each AC a 
 - [ ] AC-2 (Verify: <cmd>) — <commit-sha>
 ```
 
-All three templates include the checklist for their ACs. Fill `<cmd>` and `<commit-sha>` as each AC passes. Mark each box when the work lands.
+All three templates include the checklist for their ACs. Fill `<cmd>` and `<commit-sha>` as each AC passes. Mark each box only when the work lands. Never mark it in advance.
 
 ### Verification integrity (§15)
 
@@ -219,13 +219,13 @@ You can also quote the relevant passage of an authoritative record with its stab
 ## Quality and decomposition
 
 - Use INVEST for stories. A story must be Independent, Negotiable, Valuable, Estimable, Small, and Testable. Independence permits parallel work. Keep each story within an agent's context and provide clear assertions.
-- Split an epic into vertical stories. Each delivers one independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Its value comes from the parent story. Give parallel subtasks disjoint `files` sets to prevent file conflicts. A per-subtask worktree can enforce that boundary.
-- Rewrite vague tickets before marking them `ready`. The readiness check rejects “improve”, “support”, “handle”, or “integrate” alone without an observable criterion. It also checks for missing `[A]` directives, missing NFR commands, and blank required slots.
+- Split an epic into vertical stories. Each delivers one independently valuable end-to-end behaviour. A subtask divides one story into technical work that is practical to implement and review. Its value comes from the parent story. Give each subtask a disjoint `files` set to prevent conflicts during parallel work. A per-subtask worktree can enforce that boundary.
+- Rewrite vague tickets before marking them `ready`. The readiness check rejects “improve”, “support”, “handle”, or “integrate” alone without an observable criterion. It also rejects tickets with missing `[A]` directives, missing NFR commands, or blank required slots.
 
 Decomposition discipline:
 
-- Give each epic one coherent business outcome. Avoid an epic per technical layer.
-- Give each story one independently valuable, user-visible behaviour through all layers.
+- Use one epic per coherent business outcome. Never create an epic per technical layer.
+- Use one story per independently valuable, user-visible behaviour through all layers.
 - Split a story into technical subtasks with disjoint file scopes for implementation and review.
 - Give each AI-assigned ticket a `canonical_source` path and revision, `files`, test expectations, and the assumption policy. Include `apis` and `arch` or `n/a`.
 
@@ -260,7 +260,7 @@ Each tracker mirror supports these minimum fields.
 id, type, title, status, assignee, parent, labels, priority
 ```
 
-Keep `files`, `apis`, `arch`, `nfr`, `dod`, `worktree`, and `canonical_source` in the file. Mirror each field where the target supports it. The connector maps the neutral fields to the tracker.
+Keep `files`, `apis`, `arch`, `nfr`, `dod`, `worktree`, and `canonical_source` in the file. Mirror each field only where the target supports it. The connector maps the neutral fields to the tracker.
 
 ```text
 neutral          ->  typical tracker concept
@@ -284,7 +284,7 @@ If the tracker lacks `files`, `apis`, or `worktree`, append those values to its 
 This package ships two ticket commands, `bin/validate.js` and `bin/claim.js`. File-to-tracker sync and `--pull` require a separate connector.
 
 - This skill defines decision rules and emits a Markdown file with a neutral JSON or YAML representation of its frontmatter.
-- Enable a separate connector to create or update live tracker records through MCP, REST, or CLI. The core skill holds no credentials.
+- Enable a separate connector to create or update live tracker records through MCP, REST, or CLI. The core skill must never perform authentication or hold credentials.
 - A projection plugin may add native fields such as sprint or cycle to the mirror. Keep those fields outside the canonical schema.
 
 ## Relationship to Parley Deck core
@@ -297,9 +297,9 @@ This skill defines the three-audience template, schema, hybrid ACs, readiness sc
 
 ## Pitfalls
 
-- Restrict `--pull` to `mirror-owned` fields. Report other differences as conflicts, including changes from comments or status edits.
+- Restrict `--pull` to `mirror-owned` fields. Never copy a comment or status edit into the file outside that rule. Report differences in fields outside `mirror-owned` as conflicts.
 - Use `At a glance` for constraints that affect the outcome. Audience tags support filtered views.
 - Run the gap-scan inside `claim`. Refuse `in-progress` on failure.
-- Give performance and security criteria measurable bullets with `Verify:`. A Gherkin `Then` without a machine-checkable assertion produces a lint warning.
+- Use measurable bullets with `Verify:` for all NFRs, including performance and security. A Gherkin `Then` without a machine-checkable assertion produces a lint warning.
 - Distinguish likely or allowed files from required edits in `[A]`. Leave room for a better implementation within scope.
 - Keep the neutral schema stable. Put tracker-specific structure in the projection.

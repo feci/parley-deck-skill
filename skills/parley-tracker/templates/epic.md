@@ -20,7 +20,7 @@ tracker: { provider: generic, external_id: n/a, url: n/a }   # filled after crea
 
 # Author tickets any tracker and any AI implementer can act on
 
-<!-- This complete example passes validation. Copy the file. Replace the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. Validation fails on any remaining <...> placeholder. -->
+<!-- This complete example passes validation. Copy the file. Replace every example value, including the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. A remaining <...> placeholder fails validation and blocks readiness. -->
 
 ## At a glance
 <!-- MANDATORY 2-4 lines, all three audiences. Surface any constraint that materially alters the outcome. -->
@@ -35,7 +35,9 @@ Delivery teams and stakeholders use these tickets to track work. Missing require
 The work affects the `tickets/` tree and its tracker mirror. Keep canonical files vendor-neutral. Security and privacy are n/a because the files contain no credentials. Performance and reliability are n/a. This add-on defines the ticket rules.
 
 ## [A] Agent directives
-Implement the work in child stories and subtasks. Keep child tickets' `files` sets disjoint for parallel work. Do not implement ticket mechanics in the core protocol. Do not let a tracker edit override the canonical file. If a behaviour, schema, or interface is missing, stop. Ask through the configured Parley or tracker channel.
+Implement the work in child stories and subtasks. Keep child tickets' `files` sets disjoint for parallel work. Do not implement ticket mechanics in the core protocol. Do not let a tracker edit override the canonical file.
+
+If a required behaviour, schema, or interface is missing, stop. Ask through the configured Parley or tracker channel. Never invent the missing information.
 
 ## Acceptance criteria
 <!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B] to state the business value. -->

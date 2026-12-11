@@ -9,11 +9,11 @@
 ## Hard gates
 
 - [ ] Confirm bidder or consortium eligibility.
-- [ ] Check that mandatory evidence will be available by the deadline.
-- [ ] Check that you can establish declarant and portal authority.
-- [ ] Check that you can meet the signature and submission requirements.
-- [ ] Check feasibility against mandatory delivery, hosting, location, security, and third-party constraints.
-- [ ] Check delivery capacity and the feasibility of supplier dependencies.
+- [ ] Confirm that mandatory evidence is available by the deadline.
+- [ ] Confirm that you can establish declarant and portal authority.
+- [ ] Confirm that you can meet the signature and submission requirements.
+- [ ] Confirm that delivery can meet mandatory delivery, hosting, location, security, and third-party constraints.
+- [ ] Confirm sufficient delivery capacity and feasible supplier dependencies.
 
 ## Evidence-cited assessment
 

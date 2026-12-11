@@ -7,7 +7,7 @@ description: "Produce a design system with several independent participants and 
 
 Use this optional add-on to propose directions, critique them, and choose one whole direction. Record the contract, apply it, and audit the result. The PDS/1.0 doctrine in `references/PDS.md` needs only Markdown. It needs no runtime, network, or framework.
 
-Load this skill with `parley-deck`. Live `parley-deck/COOPERATION.md` owns phases, file ownership, quorum, and terminal states. Design artifacts and gates use existing transitions and one phase cursor.
+Load this skill alongside `parley-deck`. Never use it in place of `parley-deck`. Live `parley-deck/COOPERATION.md` owns phases, file ownership, quorum, and terminal states. Design artifacts and gates use existing transitions and one phase cursor.
 
 ## Writing standard (ASD-STE100)
 
@@ -20,8 +20,6 @@ If absent, use `skills/parley-deck/references/STE100.md` from the same package v
 Preserve all Appendix B exemptions, including quotations, code, required syntax, and tool output. Apply STE to the surrounding prose.
 
 Use the product brief's language and voice for interface copy. Apply STE to the design rationale and findings.
-
-Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
 
 ## When to use this skill
 
@@ -38,8 +36,8 @@ Section 1 of `COOPERATION.md` requires multiple agents for Parley. The fast path
 ## When NOT to use this skill
 
 - Use the fast path for a component that adds nothing new inside a ratified system.
-- Give the Decider a findings ledger. A human normally decides. Do not rank, score, or judge aesthetic preference.
-- Apply invariants. Refuse requests for a default aesthetic. A predictable category theme defeats the purpose.
+- Give the Decider a findings ledger. Never issue a verdict for the Decider. A human normally decides. Do not rank, score, or judge aesthetic preference.
+- Apply invariants. Never prescribe a house look. Refuse requests for a default aesthetic. A predictable category theme defeats the purpose.
 - Phase 5 implementation code has its own owner. Never edit the core protocol here.
 
 ## Invariants — hold these before editing anything
@@ -50,9 +48,9 @@ Section 1 of `COOPERATION.md` requires multiple agents for Parley. The fast path
 
 **The contrast floor.** WCAG 2.2 requires 4.5:1 for body text and 3:1 for large text and meaningful non-text indicators. This floor is system-blind. Changing the ratified ramp cannot excuse low contrast.
 
-**The effect budget.** Count gradient fills, shadows, glows, blurs, textures, and idle animation. Allow three per surface and one per element. Name and justify each excess in the direction's Signature. Ship motion only with a reduced-motion path.
+**The effect budget.** Count decorative gradient fills, shadows, glows, blurs, textures, and idle animation on each surface. Allow three per surface and one per element. Name and justify each excess in the direction's Signature. Ship motion only with a reduced-motion path.
 
-**The precedence chain.** Apply this order: `quality` rules > ratified design system > brief > parity with existing code > model habit. "preserve structural parity", "mirror this reference", and "match the prior build" apply only below the first two levels.
+**The precedence chain.** Apply this order: `quality` rules > ratified design system > brief > parity with existing code > model habit. "preserve structural parity", "mirror this reference", and "match the prior build" apply only below the first two levels. This limit applies to every match request.
 
 Record each durable deck decision as a **Named Rule**. Use `**The <Name> Rule.**` and one forceful sentence. Cite or contest the rule and report violations by name.
 

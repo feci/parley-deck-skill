@@ -25,8 +25,6 @@ Preserve all Appendix B exemptions, including quotations, code, required syntax,
 
 Preserve checker commands, reports, and verdict tokens. Apply STE to your explanation.
 
-Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
-
 ## When to use it
 
 - Run the checker before review. Enter its findings in the ledger so reviewers can examine the remaining questions.
@@ -67,7 +65,7 @@ In a checkout, run `node skills/parley-design-check/bin/check.js check <paths...
 
 A successful run can produce findings. Exit 1 distinguishes findings from a failed run with an empty ledger.
 
-Only `PASS` exits 0. Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. It also covers missing evidence for a claimed level (PDS §9 rule 3). CI checks the process code directly.
+Only `PASS` exits 0. Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. It also covers missing evidence for a claimed level (PDS §9 rule 3). CI must use the process exit code. A later reading of the JSON cannot change the gate result.
 
 ## What it reads
 
@@ -88,7 +86,7 @@ The scanner must read the declarations that the browser applies, including decla
 
 **Token consumers.** The passes include comment removal, block parsing, decoding, literal masking, and declaration splitting. An earlier comment pass skipped one code point after a backslash. Section 4.3.7 consumes up to six hexadecimal digits and the whitespace after them. A hexadecimal escape consumed a newline. The passes then disagreed about the string boundary and one missed a real comment. The checker certified L3 with `PASS` and exit 0 while the browser applied the colour.
 
-The table at the start of `lib/css.js` names one consumer per token type and its callers. Only that consumer determines where the token ends. Each pass interprets the token for its own purpose.
+The table at the start of `lib/css.js` names one consumer per token type and its callers. Only that consumer determines where the token ends. Each pass interprets the token for its own purpose. A pass must never decide where a token ends. A second consumer is a defect even if both consumers agree.
 
 **Simple blocks (§5.4).** Each `(`, `[`, or `{` opens a matched block. A closer pops the innermost open block only if it matches. Otherwise, it remains an ordinary component value. When a rule is innermost, `{` opens a rule, `}` closes one, and `;` ends a declaration. Inside `(…)` or `[…]` these three characters are content.
 
@@ -96,7 +94,7 @@ The table at the start of `lib/css.js` names one consumer per token type and its
 
 Detectors match decoded ident sequences and loose escapes. Messages also show the original spelling. URL contents stay verbatim. Neither names, lengths, nor literal matches come from inside a URL. For example, `fill: url(#fade)` contains a locator.
 
-In strings, the scanner decodes escapes for ident code points or spaces. For example, `"\49 nter"` spells the face `Inter`. An escaped comma, brace, or parenthesis can affect later parsing, such as a font-family split. The scanner preserves such a string and marks the file unreadable. Escaped quotes and backslashes remain valid as written, as in `content: "say \"hi\""`.
+In strings, the scanner decodes escapes only for ident code points or spaces. For example, `"\49 nter"` spells the face `Inter`. If an escaped code point affects later parsing, preserve the string as written and mark the file unreadable. Examples include a comma in a font-family list, a brace, or a parenthesis. Escaped quotes and backslashes remain valid as written, as in `content: "say \"hi\""`.
 
 The scanner marks a file unreadable for any open comment, string, or URL at end of input. Other causes include unmatched braces, unbalanced declaration parentheses, an unsupported escape, or discarded text inside a rule.
 
@@ -108,7 +106,9 @@ Detectors still report violations in the readable parts. A partial read cannot p
 
 A Markdown file with `spec: PDS/1.0` and invalid frontmatter fails `pds-check:l1-frontmatter-parses` (PDS §2 rule 5). This applies with or without a level claim, even when adjacent artifacts carry one. A parsed artifact with an unknown kind fails `pds-check:l1-artifact-kind`. A spec declaration without a kind stays under `not-inspected`. PDS.md and RULES.md use this form to define the spec.
 
-The canonical subset allows one-line values, flow lists and maps, and block lists of these values. A flow collection may contain flow collections of scalars. Deeper nesting, tabs, and block mappings fail. The scalar lexer rejects unquoted `,`, `[`, `]`, `{`, `}`, and `#`. It also reports trailing comments, escapes, unmatched quotes, and whitespace around a value. L1 rejects all keys outside the subset, including `x-` extension keys.
+The canonical subset allows one-line values, flow lists and maps, and block lists of these values. A flow collection may contain flow collections of scalars. Deeper nesting, tabs, and block mappings fail.
+
+The scalar lexer rejects unquoted `,`, `[`, `]`, `{`, `}`, and `#`. It also rejects trailing comments, escapes, unmatched quotes, and whitespace around a value. It gives the reason for each rejection. L1 rejects all keys outside the subset, including `x-` extension keys.
 
 ## The registry contract
 
@@ -126,7 +126,7 @@ The checker derives its capability declaration from `lib/detectors`. This versio
 Each undecidable rule in scope receives `UNJUDGEABLE` and a reason:
 
 - The rule needs a running interface for `T2 RENDERED` or `T3 PIXEL` evidence.
-- The registry reserves the rule for agent judgment.
+- The registry reserves the rule for agent judgment. No detector may decide it.
 - No detector implements the rule. Two thresholds use calibration values in surface-annex prose. The checker keeps no separate copy.
 - A `system` rule lacks a ratified `CONTRACT`.
 - The supplied paths lack required inputs.
@@ -140,16 +140,16 @@ The checker recomputes conditions that depend on the run's own claims.
 
 | Condition | Evidence and result |
 |---|---|
-| Recusal (§5 rule 2) | The critique's artifact path identifies its author. A different declared `agent` fails. A derived proposer ID fails for that proposer's direction. |
+| Recusal (§5 rule 2) | The critique's artifact path identifies its author. A declared `agent` that differs from the author ID in the filename fails the check. A derived proposer ID fails for that proposer's direction. |
 | G1 sharing | Use recorded `g1-signatures` and this run's ban-list findings before waivers. |
 | G2 winner's token file | Read the file again. Compare its digest with `tokens-digest` in the VERDICT. |
 | `waived` winner VIOLATION | Require a valid, unexpired, independent countersignature. The entry must cover the winner's DIRECTION or its named token file. |
 | Waiver independence | Both IDs must occur in the artifact roster. Without a roster, the finding stays open. |
-| Process order (§1 rule 1) | Check each artifact against the step-to-phase mapping. Counts alone miss swapped rounds. |
+| Process order (§1 rule 1) | Check each artifact against the step-to-phase mapping. Never use artifact counts to decide process order. Counts alone miss swapped rounds. |
 | Primary-axis assignment (§4 rule 2) | Recompute the U1 rotation from the brief's declared axes. Compare it with the DIRECTION's `assigned-position`. |
-| Crossed gate (§3) | Each transition needs a recorded outcome, including G3 and G4. A contradictory finding invalidates a recorded pass. |
+| Crossed gate (§3) | Each crossed transition needs a recorded outcome, including G3 and G4. A contradictory finding invalidates a recorded pass. |
 | Cited rule IDs | Resolve each ID in the loaded registry. An unknown ID gives `UNJUDGEABLE` and leaves the level unverified. |
-| Named waiver file | Report a missing or unreadable file when a CONTRACT names it. A contract may omit the filename. |
+| Named waiver file | Report a missing or unreadable file when a CONTRACT names it. Never treat a missing or unreadable named waiver file as an omitted file. |
 
 Three limits apply to these checks.
 
@@ -181,32 +181,34 @@ These checker conventions use existing format extensions. The doctrine keeps its
 - Any run artifact can declare `g1-signatures`. Use one `{direction: <handle>, fires: [...]}` entry per direction. Write each fired ID as `rule-id=the declared value that evidenced it`. A flat list fits the canonical frontmatter depth limit. The registry defines the ban list.
 
   The checker also recomputes sharing from its ban-list findings against direction artifacts. A recorded signature that omits an observed ID fails G1. G1 reads findings before waivers because a single-file waiver cannot change what two directions share.
-- Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. The checker looks for DIRECTION and CRITIQUE authors, the Decider, and the Design System author in the run's artifacts. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. The `waiver rejected:` line names both IDs. Supply the run's design artifacts with the source to support a waiver.
-- The effect budget uses one stylesheet per surface. This approximation lets the checker compute the count.
+- Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. Check both IDs against the run's DIRECTION and CRITIQUE authors, Decider, and Design System author. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. The `waiver rejected:` line names both IDs. Supply the run's design artifacts with the source to support a waiver.
+- For the effect budget, the checker treats each stylesheet as one surface. This approximation lets the checker compute the count.
 
 ## Waivers
 
 Read waivers from the file named in the contract or from `--waivers`. Each entry needs a rule ID, path scope, reason, expiry, granting participant, and countersignature. Resolve the scope relative to the waiver file or working directory. For a detector finding, the scope must resolve to the affected file. For a VERDICT's `waived` answer, it must resolve to the winner's DIRECTION or its named token file. Both checks use the same path test.
 
-Reject wildcard rule sets, scopes wider than a path, expired entries, and entries without a grantor. Keep the finding open if independence is unknown. A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.
+Reject wildcard rule sets, scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
 
-Reject a signer recorded only by its own artifact. Reject any pair of IDs if the run has no participant roster. The checker rejects waivers scoped to the ratified system for a `system-blind` rule.
+A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.
+
+Reject the waiver if a signer appears only in an artifact that signer wrote. Reject the waiver if the run has no participant roster to check both IDs. The checker rejects waivers scoped to the ratified system for a `system-blind` rule.
 
 ## Conformance levels
 
-Each level declares its obligations before the checks. The report lists every obligation, its requirements, and its result. Missing evidence gives `unverified`. The level reports `not verified` and the run exits non-zero.
+Declare each obligation before the checks. An undeclared obligation cannot verify a level. The report lists every obligation, its requirements, and its result. Missing evidence gives `unverified`. In that case, the level reports `not verified` and the run exits non-zero.
 
 | Level | Required evidence |
 |---|---|
 | L1 | Each candidate parses, declares the spec version, names a PDS §2 kind, and supplies its required fields. |
-| L2 | Meet L1. Supply each mapped artifact at its §1 location. Each DIRECTION resolves `tokens` from its directory to its own adjacent `<agent>.tokens.json` (§1 rule 3). Two directions cannot share a file. Check recusal against the critique path. Recompute the §4 rule 2 assignment from the brief's `run-id` and deduplicated primary positions. |
-| L2 gates | For G1, count distinct directions on the declared axes. Check each position against its enumeration. Check duplicate Signatures and sharing in recorded and observed ban-list signatures. |
-| L2 verdict | G2 requires one winner and bounded grafts that name its existing tokens. The winner's token file must match the VERDICT's `tokens-digest`. Answer every winner violation. Each `waived` answer needs a valid waiver scoped to the winner's work. |
-| L2 transitions | Record each crossed §3 transition. Recompute G3 and G4. An open finding named by the gate refutes its pass. Resolve cited IDs in the loaded registry. |
+| L2 | Meet L1. Supply each mapped artifact at its §1 location. Each DIRECTION resolves `tokens` from its directory to its own adjacent `<agent>.tokens.json` (§1 rule 3). Two directions cannot share a token file. Check recusal against the critique path. Recompute the §4 rule 2 assignment from the brief's `run-id` and deduplicated primary positions. |
+| L2 | For G1, count distinct directions on the declared axes. Check each position against its enumeration. Check duplicate Signatures and sharing in recorded and observed ban-list signatures. |
+| L2 | G2 requires one winner and bounded grafts that name its existing tokens. The winner's token file must match the VERDICT's `tokens-digest`. Answer every winner violation. Each `waived` answer needs a valid waiver scoped to the winner's work. |
+| L2 | Record each crossed §3 transition. Recompute G3 and G4. An open finding named by the gate refutes its pass. Resolve cited IDs in the loaded registry. |
 | L3 | Meet L2. Supply a DTCG document with a type for every token and `colorSpace` for every colour. Values must compute. Aliases must resolve without cycles and point strictly down declared tiers (PDS §3 G3). Check registry `system` rules against real source. The checks must be clean. |
 | L4 | Report `UNJUDGEABLE`. L4 needs rendered evidence. |
 
-L3 lists checkable `system` rules without a detector under `system-rules-not-decided`. Read that list with any verified L3 claim. The checker evaluates level obligations after waivers. A finding under a valid waiver is closed.
+L3 lists checkable `system` rules without a detector under `system-rules-not-decided`. Read that list with any verified L3 claim. The checker evaluates level obligations after waivers. A finding suppressed by a valid waiver is closed.
 
 L2 lists each critique author that no other run artifact records under `recusal-not-anchored`. The report prints a `recusal` line. A new critic may legitimately have no proposal. The checker cannot distinguish that critic from a proposer with a fresh ID. This entry is informational.
 

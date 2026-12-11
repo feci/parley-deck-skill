@@ -19,7 +19,7 @@ Give each implementer a branch, worktree, and file boundary. This isolates untra
 
 `FINAL.md` and `IMPLEMENTATION.md` retain authority. Pull requests, merge requests, and trackers mirror them. This add-on supplements `git worktree` with a claim manifest, file-set checks, and allocation through cleanup.
 
-Load this skill alongside `parley-deck`. Read the live protocol first. Follow its transport, roster, and phase rules. Apply its writing policy under §6.6 and Appendix B where adopted. The live file is `parley-deck/COOPERATION.md`.
+Load this skill alongside `parley-deck`. Never use it in place of `parley-deck`. Read the live protocol first. Follow its transport, roster, and phase rules. Apply its writing policy under §6.6 and Appendix B where adopted. The live file is `parley-deck/COOPERATION.md`.
 
 ## Writing standard (ASD-STE100)
 
@@ -33,8 +33,6 @@ Preserve all Appendix B exemptions, including quotations, code, required syntax,
 
 Preserve commands, branch names, paths, and allocation fields. Apply STE to integration notes.
 
-Outside an idea, follow explicit written user instructions for the task. At kickoff, record an idea exception and its English reason in `00-prompt.md`. Later changes need owner direction or participant consensus.
-
 ## When to use this skill (trigger)
 
 Use a worktree if any condition applies.
@@ -47,11 +45,11 @@ Use a worktree if any condition applies.
 
 Skip worktrees if any condition applies.
 
-- An agent writes one owned round, review, or signoff and changes no code.
+- An agent writes only one owned protocol artifact and changes no code. Examples include a round, review, or signoff.
 - The change is a trivial same-file edit that must be coordinated sequentially anyway.
 - The base branch is not clean enough to establish a known starting point.
 
-If two concurrent sessions claim intersecting file sets, refuse or warn and require an explicit recorded override (§6).
+Before concurrent sessions start, check their declared file sets. For an intersection, refuse or warn and require an explicit recorded override (§6).
 
 ## 1. Model
 
@@ -68,7 +66,7 @@ Apply these rules.
 - All worktrees share the object database and refs through the common `.git` directory.
 - Give each agent a unique branch. Git permits only one checkout of a branch at a time.
 - Keep `.env.local`, SQLite files, build output, and installation directories inside each working tree for isolation. Files in the common `.git` directory are shared.
-- Repository refs such as `refs/stash` are shared. Avoid `git stash` and force-push for handoffs. Prefer WIP commits on the agent's branch.
+- Repository refs such as `refs/stash` are shared. Avoid `git stash` and force-push between agents. Prefer WIP commits on the agent's branch.
 
 ## 2. Layout and naming (DECISION: sibling dir, NEVER inside `.git/`)
 
@@ -92,7 +90,7 @@ feature/<slug>/<agent-id>         per-implementer feature branch
 
 > Use the sibling directory for checkouts. Git reserves `.git/worktrees/` for administrative metadata. Never put a checkout there.
 
-Use the idea slug for `<slug>`. Use the stable roster ID for `<agent-id>`, for example `agent-a` or `agent-b`. Exclude usernames, email addresses, and absolute home paths from branch and worktree names.
+Use the idea slug for `<slug>`. Use the stable roster ID for `<agent-id>`, for example `agent-a` or `agent-b`. Exclude human usernames, email addresses, and absolute home paths from branch and worktree names.
 
 ## 3. Lifecycle command sequences
 
@@ -218,7 +216,9 @@ git log --oneline --decorate --max-count=12
 <lint command>
 ```
 
-Record each merge in `## Integration log` (§5). For PR/MR transport, normally open a request from `integration/<slug>` to the default branch. Keep the canonical record in the Parley files. The PR/MR commands are optional. Use the host CLI if available, otherwise use the host UI. Set the base to the default branch, for example `main`.
+Record each merge in `## Integration log` (§5). For PR/MR transport, normally open a request from `integration/<slug>` to the default branch. The normal PR/MR procedure excludes a local fast-forward to the default branch.
+
+Keep the canonical record in the Parley files. The PR/MR commands are optional. Use the host CLI if available, otherwise use the host UI. Set the base to the default branch, for example `main`.
 
 Set the head to `integration/<slug>`. Link `parley-deck/ideas/<slug>/IMPLEMENTATION.md` in the body.
 
@@ -267,11 +267,11 @@ git worktree repair    # fix bookkeeping if a worktree dir was MOVED (not delete
 
 ## 4. Decision rules
 
-Use worktrees for concurrent sessions or clean feature, package, service, or ownership boundaries. Also use them for Phase 5 tests, installations, generated files, or other local state. Agents may need different environments, ports, databases, caches, or branch heads.
+Use worktrees for concurrent sessions or clean feature, package, service, or ownership boundaries. Also use them for Phase 5 tests, installations, generated files, or other local state. Use worktrees when agents need different environments, ports, databases, caches, or branch heads.
 
 Skip worktrees for a single owned protocol file without code or a trivial sequential edit to one file. Skip them if the base is unclean.
 
-For intersecting claims, refuse or warn and require an explicit recorded override. Split the boundaries or serialize the overlapping edits through the integration owner (§6).
+Before concurrent work starts on intersecting claims, refuse or warn and require an explicit recorded override. Split the boundaries or serialize the overlapping edits through the integration owner (§6).
 
 Design rounds can use ordinary branches for single owned artifacts. Strongly prefer worktrees for concurrent Phase 5 implementation.
 
@@ -279,7 +279,7 @@ By default, merge feature branches into `integration/<slug>`. A repository may u
 
 ## 5. Coordination manifest (the lock layer)
 
-Add the allocation table to the idea's `IMPLEMENTATION.md`. Use it as the lock manifest. Keep claims in that record.
+Add the allocation table to the idea's `IMPLEMENTATION.md`. Use it as the lock manifest. Do not create a separate claim document.
 
 ```markdown
 ## Worktree allocation
@@ -307,7 +307,7 @@ A row moves from `open` to `claimed`, `in-progress`, `review`, then `done`. Use 
 
 Claim rule:
 
-- Claim your own row or an `open` row. Leave another agent's `claimed` or `in-progress` row alone.
+- Claim only your own row or an `open` row. Leave another agent's `claimed` or `in-progress` row alone.
 - Name the branch, worktree path, and file boundary in the claim.
 - Before implementation, split shared files into disjoint boundaries or serialize the edits through the integration owner.
 - Git reports competing edits in `IMPLEMENTATION.md`. After a conflict, read the current file, select an unclaimed boundary, and retry.
@@ -381,7 +381,7 @@ Record the actual runtime path verbatim, even when it differs from the preferred
 - New worktrees lack untracked `.env.local`, SQLite files, and caches. Copy the repository templates and apply worktree-specific overrides (§3.4).
 - Manual directory deletion with `rm -rf` can leave metadata that prevents branch removal. Run `git worktree prune`. Launch-budget configuration can report `historical worktree is unavailable` for a missing directory that Git still lists.
 - If a directory moved, run `git worktree repair`.
-- `refs/stash`, branch deletion, and force-push affect other worktrees. Avoid `git stash` and force-push for handoffs. Use WIP commits on the agent's branch. Coordinate any force-push.
+- `refs/stash`, branch deletion, and force-push affect other worktrees. Avoid `git stash` and force-push between agents. Use WIP commits on the agent's branch. Coordinate any force-push.
 - Initialize submodules in each worktree with `git submodule update --init --recursive`.
 - An IDE can index both the base repository and `../worktrees/`, duplicating results and CPU work. Exclude the worktrees root in the editor.
 - Installs can regenerate `go.sum`, `package-lock.json`, and similar lock files. Serialize dependency changes or regenerate the lock file once on integration after the merges.

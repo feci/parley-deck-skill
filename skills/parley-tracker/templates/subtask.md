@@ -20,7 +20,7 @@ tracker: { provider: generic, external_id: n/a, url: n/a }   # filled after crea
 
 # Add a claim command that gates on the readiness scan
 
-<!-- This complete example passes validation. A subtask has a disjoint technical scope. Its parent story supplies the end-to-end business value. Copy the file. Replace the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. Validation fails on any remaining <...> placeholder. -->
+<!-- This complete example passes validation. A subtask has a disjoint technical scope. Its parent story supplies the end-to-end business value. Copy the file. Replace every example value, including the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. A remaining <...> placeholder fails validation and blocks readiness. -->
 
 ## At a glance
 <!-- MANDATORY 2-4 lines, all three audiences. Surface any constraint that materially alters the outcome. -->
@@ -32,7 +32,9 @@ The command must claim a passing ticket and exit non-zero for a failing ticket.
 n/a (this subtask enables parent story S-001 and has no standalone business value)
 
 ## [T] Technical
-Implement the claim command for the parent story. Reuse the validate module's single-file check. On success, write `status: in-progress` and the assignee. On failure, exit non-zero without a write. The command must run offline in one invocation. Tracker projection, locking servers, and claim expiry are outside scope.
+Implement the claim command for the parent story. Reuse the validate module's single-file check. On success, write `status: in-progress` and the assignee. On failure, exit non-zero without a write.
+
+State each applicable NFR explicitly. The command must run offline in one invocation. Tracker projection, locking servers, and claim expiry are outside scope.
 
 ## [A] Agent directives
 The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-scan before a claim. Return `BLOCKED: <slot>` for a missing required slot. Likely allowed files include the following.
@@ -40,15 +42,15 @@ The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-
 - `skills/parley-tracker/bin/claim.js`
 
 Do not modify `skills/parley-tracker/bin/validate.js`.
-Do not modify `skills/parley-tracker/templates/`. Keep at least one explicit constraint.
+Do not modify `skills/parley-tracker/templates/`. Keep at least one explicit prohibition.
 
 - Raise an Open question before changing a public API or interface.
 - Raise an Open question before changing a stored schema.
 - Record an expansion of the `files` scope in `IMPLEMENTATION.md` before work outside this subtask.
-- Do not weaken validation or security behaviour. If a required behaviour is undefined, stop and ask.
+- Do not weaken validation or security behaviour. If a required behaviour is undefined, stop. Ask for the missing requirement. Never invent the behaviour.
 
 ## Acceptance criteria
-<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Include a happy path. Include an edge or error case, or state n/a with a reason. -->
+<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Include at least one happy-path AC. Include at least one edge or error AC, or state n/a with a reason. -->
 - AC-1 [A][T] Given a ticket passes readiness, When claim runs, Then it writes in-progress status and the given assignee.
 - AC-2 [A][T] Given a ticket fails readiness, When claim runs, Then it exits non-zero without a write (error path).
 - AC-3 [T][NFR] Measurable: the subtask's tests pass on the integration branch.

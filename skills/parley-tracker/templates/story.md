@@ -20,7 +20,7 @@ tracker: { provider: generic, external_id: n/a, url: n/a }   # filled after crea
 
 # Claim a ticket with a readiness gate to prevent duplicate work
 
-<!-- This complete example passes validation. A story delivers one independently valuable end-to-end behaviour (INVEST). Copy it. Replace the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. Validation fails on any remaining <...> placeholder. -->
+<!-- This complete example passes validation. A story is a vertical slice with one observable, independently valuable end-to-end behaviour (INVEST). Copy it. Replace every example value, including the ID, title, SLUG, REVISION, AGENT-ID, COMMIT-SHA, and prose. A remaining <...> placeholder fails validation and blocks readiness. -->
 
 ## At a glance
 <!-- MANDATORY 2-4 lines, all three audiences. Surface any constraint that materially alters the outcome. -->
@@ -32,7 +32,7 @@ A second claim on an in-progress ticket must fail with a non-zero exit.
 As an author, I want to claim a ticket, so that two implementers never build the same thing. Parallel work then costs one implementation per ticket. Success means zero duplicate claims after enforcement.
 
 ## [T] Technical
-The claim command updates status and assignee in the canonical ticket. It reuses the validation scan as its gate. Validation must exit 0 before the command writes one atomic frontmatter edit. These non-functional requirements apply.
+The claim command updates status and assignee in the canonical ticket. It reuses the validation scan as its gate. Validation must exit 0 before the command writes one atomic frontmatter edit. State each non-functional requirement explicitly.
 - The gate runs in one command without network access.
 - Security / privacy: n/a (no credentials).
 - Accessibility: n/a (no UI).
@@ -40,14 +40,16 @@ The claim command updates status and assignee in the canonical ticket. It reuses
 - If the scan fails, the command refuses the claim and exits non-zero.
 
 ## [A] Agent directives
-The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Read the whole ticket before a claim. Run the gap-scan. If a required slot lacks a value or `n/a`, refuse the claim. Return `BLOCKED: <slot>`. The likely allowed file is below. Other files may be relevant.
+The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Read the whole ticket before a claim. Run the gap-scan. If a required slot lacks a value or `n/a`, refuse the claim. Return `BLOCKED: <slot>`.
+
+The likely allowed file is below. Other files may be relevant.
 
 - `skills/parley-tracker/bin/claim.js`
 
-Do not modify `skills/parley-tracker/templates/`. Use the validate module for the contract and FINAL for the architecture. Existing tests are in `skills/parley-tracker/bin/validate.test.js`. Similar prior work is n/a. If an endpoint, schema, UX state, or error behaviour is missing, stop. Ask through the configured Parley or tracker channel.
+Do not modify `skills/parley-tracker/templates/`. Use the validate module for the contract and FINAL for the architecture. Existing tests are in `skills/parley-tracker/bin/validate.test.js`. Similar prior work is n/a. If a required endpoint, schema, UX state, or error behaviour is missing, stop. Ask through the configured Parley or tracker channel.
 
 ## Acceptance criteria
-<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B]. Include a happy path. Include an edge, error, or offline case, or state n/a with a reason. -->
+<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B]. Include at least one happy-path AC. Include at least one edge, error, or offline AC, or state n/a with a reason. -->
 - AC-1 [B][A][T] Given an unclaimed ticket passes validation, When its author claims it, Then status is in-progress and the author is assignee.
 - AC-2 [A][T] Given another assignee has an in-progress ticket, When a second author claims it, Then the command refuses without edits (error path).
 - AC-3 [T][NFR] Measurable: claiming runs the readiness scan and exits non-zero on failure.
