@@ -4,7 +4,7 @@
     "python": ">=3.10"
   },
   "files": {
-    "SKILL.md": "sha256:aad7d7d8d43259893626a4593c69c3d90b8bf2a96b90dc723067fa83a04d9540",
+    "SKILL.md": "sha256:e70769ad0590dbcb7e97c045ff0d78fdc0b03596cdb219577d475889381f130d",
     "agents/openai.yaml": "sha256:b5ef181cc92a068a69dc81c9ad3dfa8db7c479d451bd3f7e7c45bf367853c79b",
     "assets/core-purity-allowlist.txt": "sha256:3cd55d43f0c1d55c44dca2a878225196605907bd4217acbe2da642f628ced730",
     "assets/discovery-sources/oeffentlichevergabe.json": "sha256:df8cf00a4ab9ed950b046ba5241625ca745a6b1c39eb88087e19fec97375a71e",
@@ -19,9 +19,9 @@
     "assets/schemas/jurisdiction-profile.schema.json": "sha256:e36ca72ddd677b5004b0530389603c67c42b08dc193b7f0560e4a07d47f515a2",
     "assets/schemas/platform-adapter.schema.json": "sha256:708c61b32a154a36cb7b5e493e6c4088cd8a746f2b62d7d976a284104bb24bb4",
     "assets/schemas/procedure-profile.schema.json": "sha256:b8bb10cd60afa540908ba2ae82dede7c3bb498f3eb7ef658d1a7feb13671ec35",
-    "assets/templates/bid-book.md": "sha256:1b9a0784cad0cd8d19db92d80c19f7a73690123c46e6fff128bb594993843b35",
+    "assets/templates/bid-book.md": "sha256:71ece73968ba3f55484ee8dc47934c8ee1ac5447fe61e2d530476471434b9695",
     "assets/templates/pricing-worksheet.csv": "sha256:83addb677c23a786c11ca79028c1523b0a10ee5192ab413771aecacc1a7f4d77",
-    "assets/templates/qualification-brief.md": "sha256:8ff8b86c25a57dd6bdd6469529f164cf14e41fe7985b1f023df5d805c28f2229",
+    "assets/templates/qualification-brief.md": "sha256:6e554a7931834550c18d024dbac0c18b798f6e6b0b08db3c11c7a9eb8b13ae9a",
     "assets/templates/requirements-register.csv": "sha256:9e6e56389a4443f39035a8adc9619f59d9e8cbc68e8387707eefd1dddbe65a88",
     "references/discovery.md": "sha256:7745c1f6ade61ba163275c20fa228b5f166285afad8669bf2f3217934dd90b42",
     "references/evidence-and-state.md": "sha256:e3886d1d6d554eaac49968becebf08c693dbf706e86fbb9a62be67eef77aa7c9",
@@ -52,5 +52,5 @@
     "scripts/tests/test_manifest.py": "sha256:907e1ce8681adcb3d950be359b605cac2a63050cff83f53dcc5d6ff423b0846b",
     "scripts/tests/test_skill_structure.py": "sha256:b00284e3fbb22771191d7b3ab569843f983353ade6ec1dfa642eea9a2c96d960"
   },
-  "aggregate": "sha256:7854adf150712e0e3b9cca5618a23855024651670fdacc8392e1860568b95a6d"
+  "aggregate": "sha256:9b7a0f7b7fca2e4831275118f0f59378a787e22f30e1a46691a7d2633e98b581"
 }
