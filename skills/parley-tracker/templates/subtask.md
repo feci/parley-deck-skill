@@ -37,7 +37,7 @@ Implement the claim command for the parent story. Reuse the validate module's si
 State each applicable NFR explicitly. The command must run offline in one invocation. Tracker projection, locking servers, and claim expiry are outside scope.
 
 ## [A] Agent directives
-The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-scan before a claim. Return `BLOCKED: <slot>` for a missing required slot. Likely allowed files include the following.
+The canonical source is `parley-deck/ideas/SLUG/FINAL.md@REVISION`. Run the gap-scan before a claim. Return `BLOCKED: <slot>` for a missing required slot. The list of likely allowed files is not exhaustive.
 
 - `skills/parley-tracker/bin/claim.js`
 

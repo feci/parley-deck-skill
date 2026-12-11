@@ -32,7 +32,7 @@ Preserve checker commands, reports, and verdict tokens. Apply STE to your explan
 - Check a project's conformance claim.
 - Use the exit code in a pre-commit or CI check.
 
-Review the design as well. Source alone cannot establish most judgments about a machine-made appearance. The checker reports those limits.
+Never use the checker as a substitute for human judgment. Source alone cannot establish most judgments about a machine-made appearance. The checker reports what it cannot judge and never gives those items a pass.
 
 ## Commands
 
@@ -65,7 +65,7 @@ In a checkout, run `node skills/parley-design-check/bin/check.js check <paths...
 
 A successful run can produce findings. Exit 1 distinguishes findings from a failed run with an empty ledger.
 
-Only `PASS` exits 0. Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. It also covers missing evidence for a claimed level (PDS §9 rule 3). CI must use the process exit code. A later reading of the JSON cannot change the gate result.
+Only `PASS` exits 0. Exit 4 covers a run with no readable inputs or a stylesheet that the scanner could not tokenize. Missing evidence for a claimed level also causes conformance failure and exit 4 (PDS §9 rule 3). CI must use the process exit code. A later reading of the JSON cannot change the gate result.
 
 ## What it reads
 
@@ -82,21 +82,21 @@ The report lists other files under `not-inspected` with a reason. An unread file
 
 The scanner must read the declarations that the browser applies, including declarations below a syntax defect. Probes found eight constructs that the scanner had mistaken for structure. Each fix treated the affected text as content. The scanner now accounts for token types and the functions that consume them.
 
-**Token types.** In CSS §4, some tokens can contain `{`, `}`, `;`, or `:` as content. They include strings, bad strings, URLs, bad URLs, tokens with escapes, simple blocks, and idents inside hash-tokens or at-keywords. Number, percentage, dimension, delim, comma, colon, semicolon, whitespace, CDO, and CDC tokens cannot hide those structural characters.
+**Token types.** The scanner accounts for every CSS §4 output token. Some tokens can contain `{`, `}`, `;`, or `:` as content. They include strings, bad strings, URLs, bad URLs, tokens with escapes, simple blocks, and idents inside hash-tokens or at-keywords. Number, percentage, dimension, delim, comma, colon, semicolon, whitespace, CDO, and CDC tokens cannot hide those structural characters.
 
 **Token consumers.** The passes include comment removal, block parsing, decoding, literal masking, and declaration splitting. An earlier comment pass skipped one code point after a backslash. Section 4.3.7 consumes up to six hexadecimal digits and the whitespace after them. A hexadecimal escape consumed a newline. The passes then disagreed about the string boundary and one missed a real comment. The checker certified L3 with `PASS` and exit 0 while the browser applied the colour.
 
 The table at the start of `lib/css.js` names one consumer per token type and its callers. Only that consumer determines where the token ends. Each pass interprets the token for its own purpose. A pass must never decide where a token ends. A second consumer is a defect even if both consumers agree.
 
-**Simple blocks (§5.4).** Each `(`, `[`, or `{` opens a matched block. A closer pops the innermost open block only if it matches. Otherwise, it remains an ordinary component value. When a rule is innermost, `{` opens a rule, `}` closes one, and `;` ends a declaration. Inside `(…)` or `[…]` these three characters are content.
+**Simple blocks (§5.4).** Each `(`, `[`, or `{` opens a matched block. A closer pops the innermost open block only if it matches. Otherwise, it remains an ordinary component value. Only when a rule is innermost can `{` open a rule, `}` close one, or `;` end a declaration. Inside `(…)` or `[…]` these three characters are content.
 
 **Declaration spelling (§4.3.7).** Browsers read `col\6fr` as `color`, `#\66 f0000` as `#ff0000`, and `11p\78` as `11px`. Function names and units are ASCII case-insensitive idents (§3.3). The checker matches `RGB(255, 0, 0)`, `VAR(--x)`, and `11PX` in lowercase. Custom property names are case-sensitive. The checker distinguishes `--Brand` from `--brand`.
 
-Detectors match decoded ident sequences and loose escapes. Messages also show the original spelling. URL contents stay verbatim. Neither names, lengths, nor literal matches come from inside a URL. For example, `fill: url(#fade)` contains a locator.
+Every detector matches the decoded spelling of ident sequences and loose escapes. Each message shows the original spelling beside the decoded form. URL contents stay verbatim. Neither names, lengths, nor literal matches come from inside a URL. For example, `fill: url(#fade)` contains a locator.
 
 In strings, the scanner decodes escapes only for ident code points or spaces. For example, `"\49 nter"` spells the face `Inter`. If an escaped code point affects later parsing, preserve the string as written and mark the file unreadable. Examples include a comma in a font-family list, a brace, or a parenthesis. Escaped quotes and backslashes remain valid as written, as in `content: "say \"hi\""`.
 
-The scanner marks a file unreadable for any open comment, string, or URL at end of input. Other causes include unmatched braces, unbalanced declaration parentheses, an unsupported escape, or discarded text inside a rule.
+The scanner marks a file unreadable for any open comment, string, or URL at end of input. An unmatched closing brace, an unclosed block, or unbalanced declaration parentheses also make the file unreadable. So do an unsupported escape or discarded text inside a rule.
 
 - The report lists the file, reason, and line under `inputs.unreadable`.
 - Each stylesheet detector reports `UNJUDGEABLE` for its rule against that file. An affected `system` rule leaves L3 unverified.
@@ -104,7 +104,7 @@ The scanner marks a file unreadable for any open comment, string, or URL at end 
 
 Detectors still report violations in the readable parts. A partial read cannot produce a clean run.
 
-A Markdown file with `spec: PDS/1.0` and invalid frontmatter fails `pds-check:l1-frontmatter-parses` (PDS §2 rule 5). This applies with or without a level claim, even when adjacent artifacts carry one. A parsed artifact with an unknown kind fails `pds-check:l1-artifact-kind`. A spec declaration without a kind stays under `not-inspected`. PDS.md and RULES.md use this form to define the spec.
+A Markdown file with `spec: PDS/1.0` and invalid frontmatter fails `pds-check:l1-frontmatter-parses` (PDS §2 rule 5). This failure never enters `not-inspected`, with or without a level claim, even when adjacent artifacts claim a level. A parsed artifact with an unknown kind fails `pds-check:l1-artifact-kind`. A spec declaration without a kind stays under `not-inspected`. PDS.md and RULES.md use this form to define the spec.
 
 The canonical subset allows one-line values, flow lists and maps, and block lists of these values. A flow collection may contain flow collections of scalars. Deeper nesting, tabs, and block mappings fail.
 
@@ -121,7 +121,7 @@ The registry includes `parley-design/references/RULES.md` and the adjacent surfa
 
 ## Capability, and what it will not pretend
 
-The checker derives its capability declaration from `lib/detectors`. This version obtains `T0 ARTIFACT` and `T1 SOURCE` evidence.
+The checker generates its entire capability declaration from `lib/detectors`. This version obtains `T0 ARTIFACT` and `T1 SOURCE` evidence.
 
 Each undecidable rule in scope receives `UNJUDGEABLE` and a reason:
 
@@ -153,7 +153,7 @@ The checker recomputes conditions that depend on the run's own claims.
 
 Three limits apply to these checks.
 
-- **Critique identity.** The protocol names round files by agent ID. A path identifies the claimed author without a signature. The checker cannot distinguish `claude-1` from `hermes-1` at `round-02/hermes-1.md`. An unrelated fresh name such as `round-02/wren-4.md` also avoids a match against DIRECTION authors.
+- **Critique identity.** The protocol names round files by agent ID. Only the filename identifies the claimed author. It has no signature. The checker cannot distinguish `claude-1` from `hermes-1` at `round-02/hermes-1.md`. An unrelated fresh name such as `round-02/wren-4.md` also avoids a match against DIRECTION authors.
 
   A proposer suffix after a non-alphanumeric boundary, such as `claude-1.critique`, fails recusal for that proposer's direction. The level lists an author as `recusal-not-anchored` if no other run artifact records that author. An unrelated fresh ID can represent a genuine critic who proposed nothing. PDS/1.0 defines no roster. A facilitator roster bound to keys or cryptographic authorship could establish identity. Both are outside this checker.
 - **Waiver independence.** Section 8 rule 2 checks roster membership and distinct identities for grantor and countersigner. The ledger records the judgment about independent motivation. The parser cannot establish it.
@@ -171,24 +171,24 @@ Limit the verdict to the observed tier and the inputs that the checker could rea
 
 ## Conventions this checker needs
 
-These checker conventions use existing format extensions. The doctrine keeps its own rules.
+These checker conventions use existing format extensions. These conventions do not change the doctrine.
 
 - Declare text pairings under `$extensions["org.parley.pds"].pairings`. Each `{text, on, kind}` entry uses `text`, `large-text`, or `non-text` for `kind`. Without pairings, the contrast floor is `UNJUDGEABLE`.
 - Set `$extensions["org.parley.pds"].reserved: true` for a token held in reserve. This distinguishes a deliberate choice from an abandoned token.
 - Join token path components with hyphens. Split camel-case boundaries and convert letters to lowercase. For example, `color.text.muted` becomes `--color-text-muted`.
 - Optional contract keys include `states`, `effect-budget`, `tokens`, `waivers`, and `faces`. Each face can be a name or a `{name, why}` entry with its reason.
 - Any run artifact can declare a `gates` list. Each entry has an `id` and an `outcome` of `pass`, `fail`, or `abstain`.
-- Any run artifact can declare `g1-signatures`. Use one `{direction: <handle>, fires: [...]}` entry per direction. Write each fired ID as `rule-id=the declared value that evidenced it`. A flat list fits the canonical frontmatter depth limit. The registry defines the ban list.
+- Any run artifact can declare `g1-signatures`. Use one `{direction: <handle>, fires: [...]}` entry per direction. Write each fired ID as `rule-id=the declared value that evidenced it`. A flat list fits the canonical frontmatter depth limit. Only the registry defines the ban list.
 
   The checker also recomputes sharing from its ban-list findings against direction artifacts. A recorded signature that omits an observed ID fails G1. G1 reads findings before waivers because a single-file waiver cannot change what two directions share.
-- Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. Check both IDs against the run's DIRECTION and CRITIQUE authors, Decider, and Design System author. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. The `waiver rejected:` line names both IDs. Supply the run's design artifacts with the source to support a waiver.
+- Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. Check both IDs against the run's DIRECTION and CRITIQUE authors, Decider, and Design System author. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. Every rejection produces a `waiver rejected:` line with both IDs. Supply the run's design artifacts with the source to support a waiver.
 - For the effect budget, the checker treats each stylesheet as one surface. This approximation lets the checker compute the count.
 
 ## Waivers
 
 Read waivers from the file named in the contract or from `--waivers`. Each entry needs a rule ID, path scope, reason, expiry, granting participant, and countersignature. Resolve the scope relative to the waiver file or working directory. For a detector finding, the scope must resolve to the affected file. For a VERDICT's `waived` answer, it must resolve to the winner's DIRECTION or its named token file. Both checks use the same path test.
 
-Reject wildcard rule sets, scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
+Require exactly one rule ID. Reject wildcard IDs, scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
 
 A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.
 
@@ -210,7 +210,7 @@ Declare each obligation before the checks. An undeclared obligation cannot verif
 
 L3 lists checkable `system` rules without a detector under `system-rules-not-decided`. Read that list with any verified L3 claim. The checker evaluates level obligations after waivers. A finding suppressed by a valid waiver is closed.
 
-L2 lists each critique author that no other run artifact records under `recusal-not-anchored`. The report prints a `recusal` line. A new critic may legitimately have no proposal. The checker cannot distinguish that critic from a proposer with a fresh ID. This entry is informational.
+L2 lists each critique author that no other run artifact records under `recusal-not-anchored`. The report prints a `recusal` line. A new critic may legitimately have no proposal. The checker cannot distinguish that critic from a proposer with a fresh ID. The checker never counts this entry as a finding.
 
 Conformance results use `pds-check:<slug>` to distinguish them from registry rules. A gate message uses a colon where PDS §3 uses an em dash. The checker reserves the em dash for the finding separator. Section 3 specifies the message shape.
 
@@ -240,7 +240,7 @@ Supply failing and passing fixtures under `test/fixtures/<detector-name>/{fail,p
 node --test "skills/parley-design-check/test/*.test.js"
 ```
 
-The tests run offline in well under five seconds. They cover registry grammar and fatal errors, generated capability, detector fixture pairs, and refusal. They also cover exit codes, finding format stability, waivers, and conformance levels.
+The tests run offline in well under five seconds. They cover registry grammar and fatal errors, generated capability, the fixture pair for every detector, and refusal. They also cover exit codes, finding format stability, waivers, and conformance levels.
 
 ## Files
 

@@ -253,7 +253,7 @@ git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
 git push origin --delete feature/<slug>/<agent-id>   # delete the merged remote branch
 ```
 
-> **Branch deletion.** Use `git branch -d` from the integration worktree after the merge. Git checks for a merge into the branch checked out there. The base repository's HEAD may differ and produce "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
+> **Branch deletion.** Use `git branch -d` from the integration worktree after the merge. Here, `-d` requires a merge into the currently checked-out branch. The base repository's HEAD may differ and produce "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
 
 > If you must delete from elsewhere, verify that the feature branch was pushed and merged into `integration/<slug>`. Confirm that integration reached the default branch or that its PR/MR merged. Only then use `git branch -D feature/<slug>/<agent-id>`. Forced deletion skips the merge check and can drop unmerged commits.
 
@@ -312,13 +312,13 @@ Claim rule:
 - Before implementation, split shared files into disjoint boundaries or serialize the edits through the integration owner.
 - Git reports competing edits in `IMPLEMENTATION.md`. After a conflict, read the current file, select an unclaimed boundary, and retry.
 
-With `parley-tracker`, use the subtask's `worktree: { path, branch, base }` field. The `status`, `assignee`, and `worktree` edit records the equivalent claim in the ticket. The subtask files serve as the lock manifest. Neither form needs a claim server.
+With `parley-tracker`, record `worktree: { path, branch, base }` on every subtask ticket. The `status`, `assignee`, and `worktree` edit records the equivalent claim in the ticket. The subtask files serve as the lock manifest. Neither form needs a claim server.
 
 ## 6. File-set disjointness rule
 
 File sets determine which work can run concurrently.
 
-> Separate worktrees with disjoint file sets have no file merge conflicts. Intersecting sets can conflict.
+> Separate worktrees with disjoint file sets have no file merge conflicts. Intersecting sets cannot guarantee a conflict-free merge.
 
 Apply the boundary rules below.
 

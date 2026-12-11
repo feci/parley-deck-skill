@@ -49,7 +49,7 @@ The likely allowed file is below. Other files may be relevant.
 Do not modify `skills/parley-tracker/templates/`. Use the validate module for the contract and FINAL for the architecture. Existing tests are in `skills/parley-tracker/bin/validate.test.js`. Similar prior work is n/a. If a required endpoint, schema, UX state, or error behaviour is missing, stop. Ask through the configured Parley or tracker channel.
 
 ## Acceptance criteria
-<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B]. Include at least one happy-path AC. Include at least one edge, error, or offline AC, or state n/a with a reason. -->
+<!-- Give each AC-N an audience tag. Use Gherkin for behaviour. Use a measurable bullet and Verify: for an NFR. Tag at least one AC [B] to state the business value explicitly. Include at least one happy-path AC. Include at least one edge, error, or offline AC, or state n/a with a reason. -->
 - AC-1 [B][A][T] Given an unclaimed ticket passes validation, When its author claims it, Then status is in-progress and the author is assignee.
 - AC-2 [A][T] Given another assignee has an in-progress ticket, When a second author claims it, Then the command refuses without edits (error path).
 - AC-3 [T][NFR] Measurable: claiming runs the readiness scan and exits non-zero on failure.

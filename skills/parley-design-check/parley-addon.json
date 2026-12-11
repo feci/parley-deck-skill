@@ -1,7 +1,7 @@
 {
   "schema": "parley-addon/1",
   "files": {
-    "SKILL.md": "sha256:f75d776410e8838786094c0bccbe0595912cdfc7516d79a2efbe99232c7aeb3a",
+    "SKILL.md": "sha256:b2b6d8fc68c3affc2ec0dd1be938bde54386bdf339cee1c5a1e577c6c9c2f97c",
     "bin/check.js": "sha256:6b3b3826c5be187933ba4456c3b1783f1e6a3595f8fc6824c4ec44768bf4304d",
     "lib/artifacts.js": "sha256:7e511ea2ac793324c89538c8cdf3fa4e6ba2107ee81830f1a923fc0d0523718d",
     "lib/css.js": "sha256:63980655527b0ba84d012b8b7b9151e93973944a9411dd9b9996c8ab38a2a022",
@@ -128,5 +128,5 @@
     "test/fixtures/waivers/waiver-wildcard.md": "sha256:c3febd8e3c16923c129b61d59d124377df4084db8bf3fe7b16115fe18ec1dbc1",
     "test/registry.test.js": "sha256:86fc038e73120adf5465e7384f72c1de50fae275561139ef2f2af73adab7b0a0"
   },
-  "aggregate": "sha256:9ecbb31d576a9033f9a35f4a77d749d2a29bb5e269e83a431a3ae7569299d688"
+  "aggregate": "sha256:36989be842b596faa71886151f550506eb4f1c4ea4767ec2df7fca703fa5b6cc"
 }

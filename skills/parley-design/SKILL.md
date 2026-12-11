@@ -38,7 +38,7 @@ Section 1 of `COOPERATION.md` requires multiple agents for Parley. The fast path
 - Use the fast path for a component that adds nothing new inside a ratified system.
 - Give the Decider a findings ledger. Never issue a verdict for the Decider. A human normally decides. Do not rank, score, or judge aesthetic preference.
 - Apply invariants. Never prescribe a house look. Refuse requests for a default aesthetic. A predictable category theme defeats the purpose.
-- Phase 5 implementation code has its own owner. Never edit the core protocol here.
+- This add-on never owns Phase 5 implementation code. Never edit the core protocol here.
 
 ## Invariants — hold these before editing anything
 
@@ -87,4 +87,4 @@ Use `references/RULES.md` as the sole registry. Each `pds-rule` YAML fence has a
 
 The optional `parley-design-check` reads that registry. Its detectors check files on disk and report `rule-id — violation — remedy`.
 
-All rules apply without the checker. Read the registry and write the same three-part findings by hand. The checker automates a subset and produces comparable reports. It reports `UNJUDGEABLE` for undecidable rules. It refuses rule checks without the registry.
+All rules apply without the checker. Read the registry and write the same three-part findings by hand. The checker automates a subset and produces comparable reports. It reports `UNJUDGEABLE` for undecidable rules and never passes them. It refuses rule checks without the registry.
