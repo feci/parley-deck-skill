@@ -118,7 +118,7 @@ tracker: { provider: generic, external_id: <filled-after-create>, url: <filled-a
 Rules:
 
 - Keep `id` immutable. Never reuse it, even after `dropped`.
-- Include all template fields required by `validate`. Identity and state fields are `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, and `labels`. Scope and evidence fields are `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and `canonical_source`. Supply values or an explicit `n/a (reason)` where allowed. Never omit a required slot silently. A story or subtask needs a populated `canonical_source` and cannot use `n/a`.
+- Include all template fields required by `validate`. Identity and state fields are `id`, `type`, `title`, `status`, `parent`, `assignee`, `priority`, and `labels`. Scope and evidence fields are `files`, `apis`, `arch`, `worktree`, `dod`, `mirror-owned`, and `canonical_source`. Give each required slot a value or, where allowed, an explicit `n/a (reason)`. Prefer an explicit `n/a (reason)` to silent omission of a slot. A story or subtask needs a populated `canonical_source` and cannot use `n/a`.
 - Use only schema fields in the canonical file. Put tracker-specific fields in an optional projection plugin.
 - `parent` must resolve to an existing ticket file (or `n/a` for an epic).
 
@@ -173,7 +173,7 @@ Run the gap-scan before you claim a ticket. The validator runs every check and r
 3. Supply `assignee`, `priority`, `labels`, `worktree`, and `mirror-owned` with values or explicit `n/a`. Populate `canonical_source` for stories and subtasks. An epic may use `n/a`.
 4. Use valid `type` and `status` values. Use a valid `priority` when set.
 5. Supply a value or explicit `n/a` for each of `files`, `apis`, and `arch`.
-6. Remove `<...>` placeholders from all required fields, acceptance criteria, and the `At a glance`, `[B]`, and `[T]` sections. Use `n/a (reason)` where applicable.
+6. Remove `<...>` placeholders from all required fields, acceptance criteria, and the `At a glance`, `[B]`, and `[T]` sections. Where applicable, a slot may contain an explicit `n/a (reason)`.
 7. Fill `At a glance`, `[B] Business`, and `[T] Technical`. The validator accepts `n/a (reason)`, typically for a subtask's business section.
 8. Fill `[A] Agent directives` with at least one `Do not` constraint.
 9. Give each AC an audience tag and a Gherkin scenario or a measurable bullet with a non-empty `Verify:` command. Each `[NFR]` requires that command.

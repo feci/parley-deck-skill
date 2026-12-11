@@ -1,7 +1,7 @@
 {
   "schema": "parley-addon/1",
   "files": {
-    "SKILL.md": "sha256:70488aa1667be9aa1cbb69cfc0b153d9d98f8f48ca935dab578ca5b57100ab04",
+    "SKILL.md": "sha256:9638a32c511acfcccd8bf4a01eb27e9598c0527d53ba8f45d7216ccd34cb6c54",
     "bin/claim.js": "sha256:00e28ebeddc66126ed631b0a1355c32bb20b582f82482df06e3634d8d0b3fc2d",
     "bin/claim.test.js": "sha256:1c2aa42f14c5f1d260e3a931fd24f6fafe7294aba991bb14d2afef2c10e61b7c",
     "bin/validate.js": "sha256:95f17b1502832dd66b4b21aa7cc639c7f8cd774187ef7c5c43d101e22fd2ebf8",
@@ -10,5 +10,5 @@
     "templates/story.md": "sha256:276a1078af1cf72274e67e5246d12596d560cdd153549269efdfedd4122b67b2",
     "templates/subtask.md": "sha256:eeec463948b22a3634319b2a5323f242634550eab908ee3473b19e8eb61c5b6a"
   },
-  "aggregate": "sha256:a3e2c42d58fe73304747e1ae31eff30f54d0f150099100bfa672b1d206463a59"
+  "aggregate": "sha256:b8f79b4a3d93ba36728df984eeeee6c17270fe382a737e8b832d4a8a0707ca8c"
 }

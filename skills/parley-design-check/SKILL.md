@@ -86,7 +86,7 @@ The scanner must read the declarations that the browser applies, including decla
 
 **Token consumers.** The passes include comment removal, block parsing, decoding, literal masking, and declaration splitting. An earlier comment pass skipped one code point after a backslash. Section 4.3.7 consumes up to six hexadecimal digits and the whitespace after them. A hexadecimal escape consumed a newline. The passes then disagreed about the string boundary and one missed a real comment. The checker certified L3 with `PASS` and exit 0 while the browser applied the colour.
 
-The table at the start of `lib/css.js` names one consumer per token type and its callers. Only that consumer determines where the token ends. Each pass interprets the token for its own purpose. A pass must never decide where a token ends. A second consumer is a defect even if both consumers agree.
+The table at the start of `lib/css.js` names one consumer per token type and its callers. Only that consumer determines where the token ends. A pass may interpret the token for its own purpose. A pass must never decide where a token ends. A second consumer is a defect even if both consumers agree.
 
 **Simple blocks (§5.4).** Each `(`, `[`, or `{` opens a matched block. A closer pops the innermost open block only if it matches. Otherwise, it remains an ordinary component value. Only when a rule is innermost can `{` open a rule, `}` close one, or `;` end a declaration. Inside `(…)` or `[…]` these three characters are content.
 
@@ -156,7 +156,7 @@ Three limits apply to these checks.
 - **Critique identity.** The protocol names round files by agent ID. Only the filename identifies the claimed author. It has no signature. The checker cannot distinguish `claude-1` from `hermes-1` at `round-02/hermes-1.md`. An unrelated fresh name such as `round-02/wren-4.md` also avoids a match against DIRECTION authors.
 
   A proposer suffix after a non-alphanumeric boundary, such as `claude-1.critique`, fails recusal for that proposer's direction. The level lists an author as `recusal-not-anchored` if no other run artifact records that author. An unrelated fresh ID can represent a genuine critic who proposed nothing. PDS/1.0 defines no roster. A facilitator roster bound to keys or cryptographic authorship could establish identity. Both are outside this checker.
-- **Waiver independence.** Section 8 rule 2 checks roster membership and distinct identities for grantor and countersigner. The ledger records the judgment about independent motivation. The parser cannot establish it.
+- **Waiver independence.** For PDS §8 rule 2, the checker can verify that the grantor and countersigner have distinct IDs in the run's roster. The ledger records the judgment about independent motivation. The parser cannot establish it.
 - **Token drift.** `tokens-digest` reveals edits after the VERDICT, including changes between DECIDE and CONTRACT (§3 G2). A VERDICT can ratify a file that already includes grafts. Only the re-expression test then covers those grafts. A round-01 digest before any graft would close this gap. PDS/1.0 defines no such DIRECTION field.
 
 ### Verification integrity (§15)
@@ -182,7 +182,7 @@ These checker conventions use existing format extensions. These conventions do n
 
   The checker also recomputes sharing from its ban-list findings against direction artifacts. A recorded signature that omits an observed ID fails G1. G1 reads findings before waivers because a single-file waiver cannot change what two directions share.
 - Use machine-readable participant IDs for `granted-by` and `counter-signed-by`. Check both IDs against the run's DIRECTION and CRITIQUE authors, Decider, and Design System author. Without participant-bearing artifacts, independence is unknown and the finding stays open (PDS §8 rule 2). Distinct IDs alone are insufficient. Every rejection produces a `waiver rejected:` line with both IDs. Supply the run's design artifacts with the source to support a waiver.
-- For the effect budget, the checker treats each stylesheet as one surface. This approximation lets the checker compute the count.
+- For the effect budget, the checker treats each stylesheet as one surface. This approximation is the only case where the checker trades precision for a result it can compute.
 
 ## Waivers
 
@@ -190,7 +190,7 @@ Read waivers from the file named in the contract or from `--waivers`. Each entry
 
 Reject an entry that names more than one rule through a wildcard. Reject scopes wider than a path, expired entries, and entries without a grantor. Reject a waiver if the checker cannot establish countersignature independence. Every rejected waiver leaves its finding open in the ledger.
 
-A grantor cannot countersign. Section 1 identifies an author by the round filename. An author of the waived work cannot countersign.
+A grantor cannot countersign. Under PDS §1, the agent ID in a round filename identifies the author of that file. An author of the waived work cannot countersign.
 
 Reject the waiver if a signer appears only in an artifact that signer wrote. Reject the waiver if the run has no participant roster to check both IDs. The checker rejects waivers scoped to the ratified system for a `system-blind` rule.
 
@@ -212,7 +212,7 @@ L3 lists checkable `system` rules without a detector under `system-rules-not-dec
 
 L2 lists each critique author that no other run artifact records under `recusal-not-anchored`. The report prints a `recusal` line. A new critic may legitimately have no proposal. The checker cannot distinguish that critic from a proposer with a fresh ID. The checker never counts this entry as a finding.
 
-Conformance results use `pds-check:<slug>` to distinguish them from registry rules. A gate message uses a colon where PDS §3 uses an em dash. The checker reserves the em dash for the finding separator. Section 3 specifies the message shape.
+Conformance results use `pds-check:<slug>` to distinguish them from registry rules. A gate message uses a colon where PDS §3 uses an em dash. The checker reserves the em dash for the finding separator. PDS §3 specifies the canonical format of gate messages. The exact output can differ.
 
 ## Adding a detector
 

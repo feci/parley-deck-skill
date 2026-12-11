@@ -15,7 +15,7 @@ description: >-
 
 Use this add-on with `parley-deck` to allocate, name, isolate, merge, and remove Git worktrees. It supports concurrent Parley sessions and Phase 5 implementers in one repository.
 
-Give each implementer a branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. Test integrated changes before they reach the default branch.
+In this worktree procedure, each implementer has a separate branch, worktree, and file boundary. This isolates untracked runtime files and exposes concurrent edits as ordinary merge conflicts. The integration branch owner tests the merged changes before they reach the default branch.
 
 `FINAL.md` and `IMPLEMENTATION.md` retain authority. Pull requests, merge requests, and trackers mirror them. This add-on supplements `git worktree` with a claim manifest, file-set checks, and allocation through cleanup.
 
@@ -253,7 +253,7 @@ git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
 git push origin --delete feature/<slug>/<agent-id>   # delete the merged remote branch
 ```
 
-> **Branch deletion.** Use `git branch -d` from the integration worktree after the merge. Here, `-d` requires a merge into the currently checked-out branch. The base repository's HEAD may differ and produce "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
+> **Branch deletion.** After the merge, prefer `git branch -d` from the integration worktree. Here, `-d` requires a merge into the currently checked-out branch. The merge target is `integration/<slug>`. The base repository's HEAD can differ, so `-d` there usually fails with "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
 
 > If you must delete from elsewhere, verify that the feature branch was pushed and merged into `integration/<slug>`. Confirm that integration reached the default branch or that its PR/MR merged. Only then use `git branch -D feature/<slug>/<agent-id>`. Forced deletion skips the merge check and can drop unmerged commits.
 
@@ -398,7 +398,7 @@ Apply these local rules.
 - Coordinate in the shared `IMPLEMENTATION.md` allocation table. Merge through an integration branch.
 - Keep `FINAL.md` and `IMPLEMENTATION.md` authoritative. External PR/MR and tracker records are mirrors.
 
-This add-on defines commands, naming, integration, sparse-checkout, submodules, environment isolation, claims, file sets, and troubleshooting. These mechanics have their own version history.
+This add-on defines commands, naming, integration, sparse-checkout, submodules, environment isolation, claims, file sets, and troubleshooting. This keeps the core protocol short. The worktree procedures can change independently of the core protocol.
 
 ## Quick reference
 
