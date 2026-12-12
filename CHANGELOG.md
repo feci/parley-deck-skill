@@ -1,12 +1,13 @@
 # Changelog
 
-## 2.22.0 (2026-12-11)
+## 2.22.0 (2026-12-12)
 
 - The five companion skills apply ASD-STE100 Issue 9 inside and outside Parley ideas. Interface copy and buyer-facing bid text retain their domain language.
 - Each add-on connects Parley verdicts to live `COOPERATION.md` §15. Design evidence tiers and bid proof levels retain their definitions.
 - The core skill lists the five companions and when to load each one.
 - Tracker templates use separate outcome, scope, and completion sentences. The tracker skill identifies the separate connector required for sync.
 - The worktree skill uses the package version and explains the missing-directory diagnostic. The bidding trigger applies to any agent.
+- The worktree skill guards local and remote branch deletion with `git merge-base --is-ancestor` and `&&`. It also corrects the `git branch -d` explanation for branches with an upstream.
 
 ## 2.21.0 — 2026-10-31
 

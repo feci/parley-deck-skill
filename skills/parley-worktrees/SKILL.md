@@ -245,15 +245,17 @@ git worktree list
 
 git worktree remove "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-impl-<agent-id>"
 
-# Delete the local branch from a worktree where integration/<slug> is checked out,
-# so `-d` can confirm the feature branch is merged into integration:
-git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
-  branch -d feature/<slug>/<agent-id>
-
-git push origin --delete feature/<slug>/<agent-id>   # delete the merged remote branch
+# Confirm that integration/<slug> contains the feature branch tip before either deletion.
+# Proceed only after exit 0. On a non-zero exit, stop and keep both branches.
+git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+  && git -C "${PARLEY_WORKTREES_DIR:-../worktrees}/<slug>-integration" \
+    branch -d feature/<slug>/<agent-id> \
+  && git push origin --delete feature/<slug>/<agent-id>
 ```
 
-> **Branch deletion.** After the merge, prefer `git branch -d` from the integration worktree. Here, `-d` requires a merge into the currently checked-out branch. The merge target is `integration/<slug>`. The base repository's HEAD can differ, so `-d` there usually fails with "not fully merged". Use `git -C <integration-worktree>` or enter that directory with `cd`.
+> **Branch deletion.** Before either deletion, run `git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug>`. Proceed only after exit 0. Chain both deletions with `&&` so a non-zero exit stops local and remote deletion. On a non-zero exit, merge the branch into `integration/<slug>` or leave it unmerged.
+
+> With an upstream, `git branch -d` checks the branch against its upstream, not `HEAD`. Section 3.5 sets that upstream with `git push -u`, so `-d` does not confirm a merge into `integration/<slug>`. Without an upstream, `-d` checks `HEAD`, so `-d` from the base repository usually fails with "not fully merged". After exit 0, prefer `git branch -d` from the integration worktree with `git -C <integration-worktree>` or `cd`.
 
 > If you must delete from elsewhere, verify that the feature branch was pushed and merged into `integration/<slug>`. Confirm that integration reached the default branch or that its PR/MR merged. Only then use `git branch -D feature/<slug>/<agent-id>`. Forced deletion skips the merge check and can drop unmerged commits.
 
@@ -416,7 +418,8 @@ integrate   cd ../worktrees/<slug>-integration
             git merge --no-ff origin/feature/<slug>/<agent-id> -m "[<agent-id>] <slug>: integrate"
             <test command> ; <lint command>
 cleanup     git worktree remove ../worktrees/<slug>-impl-<agent-id>
-            git -C ../worktrees/<slug>-integration branch -d feature/<slug>/<agent-id>   # -d from integration; -D only after merge verified
+            git merge-base --is-ancestor feature/<slug>/<agent-id> integration/<slug> \
+              && git -C ../worktrees/<slug>-integration branch -d feature/<slug>/<agent-id>   # -d checks upstream when set; -D only after merge verified
 prune       git worktree prune
 repair      git worktree repair
 ```
