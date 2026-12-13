@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.23.0 (2026-12-13)
+
+- This package is the companion to Parley Deck CLI 1.58.0.
+- The skill instructions and bundled protocol snapshot stay the same.
+- For the manual membership record, see the [CLI changelog](https://github.com/feci/parley-deck-cli/blob/main/CHANGELOG.md#1580--2026-12-13).
+
 ## 2.22.0 (2026-12-12)
 
 - The five companion skills apply ASD-STE100 Issue 9 inside and outside Parley ideas. Interface copy and buyer-facing bid text retain their domain language.

@@ -15,7 +15,7 @@ This package includes six skills: the core cooperation protocol and five add-ons
 for design, design enforcement, tracker-ready tickets, parallel worktrees, and
 software-procurement bidding.
 
-## Output text in 2.22.0
+## Output text in 2.23.0
 
 New decks use ASD-STE100 Issue 9 for new English protocol prose.
 All five companion skills also use the working rules for new English prose outside a Parley idea.

@@ -11,7 +11,7 @@
     "references/ROSTER_AND_PROTOCOL.md": "sha256:14ac139414fbd4a5ce225cf5e896624d34041a153586e39dc44d4fea2264776c",
     "references/STE100.md": "sha256:f9eab1935e9681bf13360140cd3673f59598b66e64d94cb13b0ac6e35449ab63",
     "references/WORKED_EXAMPLES.md": "sha256:946bb5c0f76199651526e6a52eea158162e37051f58e553287864663b4f3c3cc",
-    "references/compatibility.json": "sha256:d86af073d6dc7929cf49dcc57de5c8390e7c866dfe569512e9c92436118d326b"
+    "references/compatibility.json": "sha256:ea3e8e4c74fea7e1bbf0d3cf0be6b0a2a7f5f36a2d46291769747e2db1722b73"
   },
-  "aggregate": "sha256:d54558dc7fca11022543b91dc7943fa39ecd15e092c2ace8c303425e489e9192"
+  "aggregate": "sha256:33f4ceaa7f24658bbf27c9490c34ff7a1235e73f1e63f6981713baca8900e3e2"
 }
